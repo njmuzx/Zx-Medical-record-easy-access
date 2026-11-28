@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>病历快输助手</title>
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --primary: #007AFF;
+    --primary-soft: rgba(0, 122, 255, 0.1);
+    --success: #34C759;
+    --danger: #FF3B30;
+    --danger-soft: rgba(255, 59, 48, 0.1);
+    --text: #1C1C1E;
+    --text-sub: #8E8E93;
+    --border: #E5E5EA;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0 0 48px;
+    line-height: 1.45;
+  }
+
+  /* 顶部吸顶导航栏 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(242, 242, 247, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  }
+  .app-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #0A84FF, #0055D4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+
+  /* 蓝牙状态胶囊 */
+  .ble-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: none;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .ble-pill:active { transform: scale(0.96); }
+  .ble-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #C7C7CC;
+  }
+  .ble-pill.ok {
+    background: rgba(52, 199, 89, 0.14);
+    color: #1F8B3D;
+    box-shadow: none;
+  }
+  .ble-pill.ok .ble-dot {
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25);
+  }
+
+  .container { padding: 14px 16px 0; max-width: 680px; margin: 0 auto; }
+
+  /* 通用卡片 */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* 临时输入区 */
+  .input-card { padding: 12px 14px; margin-bottom: 18px; }
+  .input-area {
+    width: 100%;
+    min-height: 112px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: transparent;
+    padding: 0;
+  }
+  .input-area::placeholder { color: #AEAEB2; }
+  .input-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 0.5px solid var(--border);
+  }
+  .char-count { font-size: 12px; color: var(--text-sub); }
+  .input-actions { display: flex; gap: 8px; }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); opacity: 0.85; }
+  .btn-ghost { background: #F2F2F7; color: #555; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+
+  /* 模板库头部：搜索 + 管理开关 */
+  .lib-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .search-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--text-sub);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(142, 142, 147, 0.14);
+    padding: 0 32px 0 34px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { background: #fff; box-shadow: 0 0 0 2px rgba(0,122,255,0.2); }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: #AEAEB2;
+    color: #fff;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .manage-toggle {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .manage-toggle.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* 面包屑路径条 */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .breadcrumb::-webkit-scrollbar { display: none; }
+  .crumb {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--text-sub);
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .crumb:active { background: rgba(0,0,0,0.06); }
+  .crumb.current { color: var(--text); font-weight: 600; cursor: default; }
+  .crumb-sep { color: #C7C7CC; font-size: 12px; flex-shrink: 0; }
+
+  /* 管理模式工具条 */
+  .manage-toolbar {
+    display: none;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .manage-toolbar.show { display: flex; }
+  .manage-toolbar .btn { flex: 1; padding: 10px 12px; }
+
+  /* 目录与模板分组标题 */
+  .group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin: 12px 4px 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .group-label:first-child { margin-top: 2px; }
+
+  /* 文件夹列表（iOS 设置/文件风格） */
+  .folder-list .folder-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.12s;
+  }
+  .folder-list .folder-item:active { background: #F2F2F7; }
+  .folder-list .folder-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 52px;
+    right: 0;
+    bottom: 0;
+    height: 0.5px;
+    background: var(--border);
+  }
+  .folder-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(0, 122, 255, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .folder-meta { flex: 1; min-width: 0; }
+  .folder-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .folder-sub { font-size: 12px; color: var(--text-sub); margin-top: 1px; }
+  .chevron { color: #C7C7CC; flex-shrink: 0; }
+
+  /* 模板卡片列表 */
+  .tpl-list { display: flex; flex-direction: column; gap: 8px; }
+  .tpl-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.12s;
+  }
+  .tpl-item:active { transform: scale(0.985); background: #FAFAFC; }
+  .tpl-body { flex: 1; min-width: 0; }
+  .tpl-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .tpl-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .tpl-path-tag {
+    font-size: 11px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+  .tpl-preview {
+    font-size: 13px;
+    color: var(--text-sub);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tpl-send-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* 管理操作按钮组 */
+  .item-ops { display: flex; gap: 6px; flex-shrink: 0; }
+  .op-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* 空状态 */
+  .empty-box {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-sub);
+    font-size: 14px;
+  }
+
+  /* 备份底栏（仅管理模式显示） */
+  .backup-bar {
+    display: none;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .backup-bar.show { display: flex; }
+  .backup-link {
+    background: transparent;
+    border: none;
+    color: var(--text-sub);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+
+  /* 弹窗（底部抽屉/居中自适应） */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+  .modal label { display: block; font-size: 13px; font-weight: 600; color: #555; margin: 12px 0 6px; }
+  .modal input, .modal textarea {
+    width: 100%;
+    border: 1px solid #D1D1D6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    background: #FAFAFC;
+  }
+  .modal input:focus, .modal textarea:focus { border-color: var(--primary); background: #fff; }
+  .modal textarea { height: 150px; resize: none; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-btns .btn { flex: 1; padding: 11px; font-size: 15px; }
+
+  /* 轻提示 Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(28, 28, 30, 0.9);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 200;
+    max-width: 86vw;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="app-title">
+      <span class="app-logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>
+      </span>
+      病历快输
+    </div>
+    <button id="connBtn" class="ble-pill" onclick="connectBLE()">
+      <span class="ble-dot"></span>
+      <span id="connText">连接蓝牙</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- 临时输入卡片 -->
+    <section class="card input-card">
+      <textarea id="txt" class="input-area" placeholder="粘贴 AI 润色好的病历，或直接语音输入..." oninput="updateCount()"></textarea>
+      <div class="input-footer">
+        <span class="char-count" id="charCount">0 字</span>
+        <div class="input-actions">
+          <button class="btn btn-ghost" onclick="clearTxt()">清空</button>
+          <button class="btn btn-primary" onclick="sendText()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            发送到电脑
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 搜索与管理栏 -->
+    <div class="lib-header">
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="全局搜索所有目录模板..." oninput="onSearchInput()">
+        <button id="searchClear" class="search-clear" onclick="clearSearch()">×</button>
+      </div>
+      <button id="manageBtn" class="manage-toggle" onclick="toggleManage()">管理</button>
+    </div>
+
+    <!-- 面包屑导航 -->
+    <nav id="breadcrumb" class="breadcrumb"></nav>
+
+    <!-- 管理模式快捷操作条 -->
+    <div id="manageToolbar" class="manage-toolbar">
+      <button class="btn btn-soft" onclick="openFolderModal(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        新建下级目录
+      </button>
+      <button class="btn btn-primary" onclick="openTplModal(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        新建模板
+      </button>
+    </div>
+
+    <!-- 内容渲染区 -->
+    <div id="contentArea"></div>
+
+    <!-- 备份导出/导入（仅管理模式显示） -->
+    <div id="backupBar" class="backup-bar">
+      <button class="backup-link" onclick="exportBackup()">复制数据备份</button>
+      <button class="backup-link" onclick="openImportModal()">导入备份</button>
+    </div>
+  </main>
+
+  <!-- 目录新建/重命名弹窗 -->
+  <div class="modal-mask" id="folderModal">
+    <div class="modal">
+      <h3 id="folderModalTitle">新建目录</h3>
+      <label for="folderNameInput">目录名称</label>
+      <input type="text" id="folderNameInput" placeholder="例如：呼吸内科 / 查体记录">
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="closeModal('folderModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveFolder()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模板新建/编辑弹窗 -->
+  <div class="modal-mask" id="tplModal">
+    <div class="modal">
+      <h3 id="tplModalTitle">新建模板</h3>
+      <label for="tplNameInput">模板名称</label>
+      <input type="text" id="tplNameInput" placeholder="例如：双肺常规查体">
+      <label for="tplTextInput">模板内容</label>
+      <textarea id="tplTextInput" placeholder="输入要自动敲进电子病历的文本..."></textarea>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="closeModal('tplModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveTpl()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入备份弹窗 -->
+  <div class="modal-mask" id="importModal">
+    <div class="modal">
+      <h3>导入目录备份</h3>
+      <label for="importText">粘贴之前导出的 JSON 备份文本（将覆盖当前目录）</label>
+      <textarea id="importText" placeholder='{"id":"root",...}'></textarea>
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="closeModal('importModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmImport()">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+const STORAGE_KEY  = 'emr_tree_v3';
+
+let bleChar = null;
+let isManaging = false;
+let currentPath = ['root'];
+let editingFolderId = null;
+let editingTplId = null;
+let toastTimer = null;
+
+function uid() {
+  return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+const defaultTree = {
+  id: 'root',
+  name: '全部目录',
+  folders: [
+    {
+      id: 'f_daily',
+      name: '日常病程',
+      folders: [
+        {
+          id: 'f_exam',
+          name: '体格检查',
+          folders: [
+            {
+              id: 'f_chest',
+              name: '心肺专科',
+              folders: [],
+              templates: [
+                { id: 't_1', name: '心肺常规阴性', text: '胸廓对称无畸形，双肺呼吸音清，未闻及干湿性啰音。心前区无隆起，心率齐，各瓣膜听诊区未闻及病理性杂音。' }
+              ]
+            }
+          ],
+          templates: [
+            { id: 't_2', name: '全身常规查体', text: '神志清，精神可，呼吸平稳。双肺呼吸音清，未闻及干湿性啰音。心率齐，各瓣膜听诊区未闻及病理性杂音。腹软，无压痛及反跳痛，双下肢无水肿。' },
+            { id: 't_3', name: '一般阴性体征', text: '无畏寒发热，无胸闷胸痛，无恶心呕吐，无腹痛腹泻，饮食睡眠可，二便正常。' }
+          ]
+        },
+        {
+          id: 'f_comm',
+          name: '医患沟通',
+          folders: [],
+          templates: [
+            { id: 't_4', name: '病情知情沟通', text: '已向患者及家属详细告知目前病情、进一步诊疗方案及相关风险，患者及家属表示充分理解并配合治疗。' }
+          ]
+        }
+      ],
+      templates: []
+    },
+    {
+      id: 'f_out',
+      name: '出院相关',
+      folders: [],
+      templates: [
+        { id: 't_5', name: '常规出院医嘱', text: '1. 注意休息，清淡饮食，避免劳累受凉；2. 遵医嘱按时规律服药，勿自行停药或增减剂量；3. 1周后门诊复查，如有不适随时就诊。' }
+      ]
+    }
+  ],
+  templates: []
+};
+
+let tree = loadTree();
+
+function loadTree() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.id === 'root') return parsed;
+    }
+    // 兼容迁移 v2 数据
+    const v2 = localStorage.getItem('emr_templates_v2');
+    if (v2) {
+      const list = JSON.parse(v2);
+      if (Array.isArray(list) && list.length) {
+        return {
+          id: 'root',
+          name: '全部目录',
+          folders: list.map(m => ({
+            id: uid(),
+            name: m.name,
+            folders: (m.subs || []).map(s => ({
+              id: uid(),
+              name: s.name,
+              folders: [],
+              templates: (s.templates || []).map(t => ({ id: uid(), name: t.name, text: t.text }))
+            })),
+            templates: []
+          })),
+          templates: []
+        };
+      }
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(defaultTree));
+}
+
+function saveTree() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tree));
+  render();
+}
+
+// 根据路径数组获取节点及面包屑对象
+function resolvePath() {
+  let node = tree;
+  const crumbs = [tree];
+  for (let i = 1; i < currentPath.length; i++) {
+    const next = (node.folders || []).find(f => f.id === currentPath[i]);
+    if (!next) {
+      currentPath = currentPath.slice(0, i);
+      break;
+    }
+    node = next;
+    crumbs.push(node);
+  }
+  return { node, crumbs };
+}
+
+// 统计文件夹下所有后代子目录与模板总数
+function countStats(folder) {
+  let fCount = (folder.folders || []).length;
+  let tCount = (folder.templates || []).length;
+  for (const sub of (folder.folders || [])) {
+    const s = countStats(sub);
+    fCount += s.fCount;
+    tCount += s.tCount;
+  }
+  return { fCount, tCount };
+}
+
+// 离线构建 UTF-8 -> GBK 编码表
+const gbkMap = new Map();
+(function initGBK() {
+  const dec = new TextDecoder('gbk');
+  const buf = new Uint8Array(2);
+  for (let b1 = 0x81; b1 <= 0xFE; b1++) {
+    for (let b2 = 0x40; b2 <= 0xFE; b2++) {
+      if (b2 === 0x7F) continue;
+      buf[0] = b1; buf[1] = b2;
+      const ch = dec.decode(buf);
+      if (ch && ch !== '\uFFFD' && !gbkMap.has(ch)) gbkMap.set(ch, [b1, b2]);
+    }
+  }
+})();
+
+// 渲染主入口
+function render() {
+  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+  const bcEl = document.getElementById('breadcrumb');
+  const toolbarEl = document.getElementById('manageToolbar');
+  const backupEl = document.getElementById('backupBar');
+  const contentEl = document.getElementById('contentArea');
+
+  if (kw) {
+    bcEl.style.display = 'none';
+    toolbarEl.classList.remove('show');
+    backupEl.classList.remove('show');
+    renderSearchResults(kw, contentEl);
+    return;
+  }
+
+  bcEl.style.display = 'flex';
+  toolbarEl.classList.toggle('show', isManaging);
+  backupEl.classList.toggle('show', isManaging);
+
+  const { node, crumbs } = resolvePath();
+
+  // 渲染面包屑
+  bcEl.innerHTML = '';
+  crumbs.forEach((c, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'crumb-sep';
+      sep.textContent = '›';
+      bcEl.appendChild(sep);
+    }
+    const item = document.createElement('span');
+    item.className = 'crumb' + (idx === crumbs.length - 1 ? ' current' : '');
+    item.textContent = c.name;
+    if (idx < crumbs.length - 1) {
+      item.onclick = () => {
+        currentPath = currentPath.slice(0, idx + 1);
+        render();
+      };
+    }
+    bcEl.appendChild(item);
+  });
+  bcEl.scrollLeft = bcEl.scrollWidth;
+
+  // 渲染目录和模板
+  contentEl.innerHTML = '';
+  const folders = node.folders || [];
+  const templates = node.templates || [];
+
+  if (folders.length === 0 && templates.length === 0) {
+    contentEl.innerHTML = `<div class="empty-box">${isManaging ? '当前目录为空，点击上方按钮新建下级目录或模板' : '当前目录暂无内容'}</div>`;
+    return;
+  }
+
+  if (folders.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'group-label';
+    lbl.textContent = '目录分类';
+    contentEl.appendChild(lbl);
+
+    const card = document.createElement('div');
+    card.className = 'card folder-list';
+    folders.forEach(f => {
+      const stats = countStats(f);
+      const row = document.createElement('div');
+      row.className = 'folder-item';
+
+      const icon = document.createElement('div');
+      icon.className = 'folder-icon';
+      icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+
+      const meta = document.createElement('div');
+      meta.className = 'folder-meta';
+      const subText = [];
+      if (stats.fCount > 0) subText.push(`${stats.fCount} 个子目录`);
+      subText.push(`${stats.tCount} 条模板`);
+      meta.innerHTML = `<div class="folder-name"></div><div class="folder-sub">${subText.join(' · ')}</div>`;
+      meta.querySelector('.folder-name').textContent = f.name;
+
+      row.append(icon, meta);
+
+      if (isManaging) {
+        const ops = document.createElement('div');
+        ops.className = 'item-ops';
+
+        const renBtn = document.createElement('button');
+        renBtn.className = 'op-btn btn-soft';
+        renBtn.textContent = '改名';
+        renBtn.onclick = (e) => { e.stopPropagation(); openFolderModal(f.id); };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'op-btn btn-danger-soft';
+        delBtn.textContent = '删除';
+        delBtn.onclick = (e) => { e.stopPropagation(); deleteFolder(f.id); };
+
+        ops.append(renBtn, delBtn);
+        row.appendChild(ops);
+      } else {
+        const chev = document.createElement('div');
+        chev.className = 'chevron';
+        chev.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+        row.appendChild(chev);
+      }
+
+      row.onclick = () => {
+        currentPath.push(f.id);
+        render();
+      };
+      card.appendChild(row);
+    });
+    contentEl.appendChild(card);
+  }
+
+  if (templates.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'group-label';
+    lbl.textContent = isManaging ? '当前目录模板' : '快捷模板（点击发送）';
+    contentEl.appendChild(lbl);
+
+    const list = document.createElement('div');
+    list.className = 'tpl-list';
+    templates.forEach(t => list.appendChild(createTplElement(t, null)));
+    contentEl.appendChild(list);
+  }
+}
+
+function createTplElement(t, pathLabel) {
+  const item = document.createElement('div');
+  item.className = 'tpl-item';
+
+  const body = document.createElement('div');
+  body.className = 'tpl-body';
+
+  const titleRow = document.createElement('div');
+  titleRow.className = 'tpl-title-row';
+  const nameEl = document.createElement('span');
+  nameEl.className = 'tpl-name';
+  nameEl.textContent = t.name;
+  titleRow.appendChild(nameEl);
+
+  if (pathLabel) {
+    const tag = document.createElement('span');
+    tag.className = 'tpl-path-tag';
+    tag.textContent = pathLabel;
+    titleRow.appendChild(tag);
+  }
+
+  const prev = document.createElement('div');
+  prev.className = 'tpl-preview';
+  prev.textContent = t.text;
+
+  body.append(titleRow, prev);
+  item.appendChild(body);
+
+  if (isManaging && !pathLabel) {
+    const ops = document.createElement('div');
+    ops.className = 'item-ops';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'op-btn btn-soft';
+    editBtn.textContent = '编辑';
+    editBtn.onclick = (e) => { e.stopPropagation(); openTplModal(t.id); };
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'op-btn btn-danger-soft';
+    delBtn.textContent = '删除';
+    delBtn.onclick = (e) => { e.stopPropagation(); deleteTpl(t.id); };
+
+    ops.append(editBtn, delBtn);
+    item.appendChild(ops);
+  } else {
+    const sendIcon = document.createElement('div');
+    sendIcon.className = 'tpl-send-icon';
+    sendIcon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+    item.appendChild(sendIcon);
+    item.onclick = () => sendRaw(t.text);
+  }
+
+  return item;
+}
+
+// 全局搜索
+function renderSearchResults(kw, container) {
+  const results = [];
+  function walk(node, pathNames) {
+    for (const t of (node.templates || [])) {
+      if (t.name.toLowerCase().includes(kw) || t.text.toLowerCase().includes(kw)) {
+        results.push({ tpl: t, pathLabel: pathNames.length ? pathNames.join(' / ') : '根目录' });
+      }
+    }
+    for (const f of (node.folders || [])) {
+      walk(f, pathNames.concat(f.name));
+    }
+  }
+  walk(tree, []);
+
+  container.innerHTML = '';
+  if (results.length === 0) {
+    container.innerHTML = '<div class="empty-box">未找到匹配的模板</div>';
+    return;
+  }
+  const lbl = document.createElement('div');
+  lbl.className = 'group-label';
+  lbl.textContent = `搜索结果 (${results.length})`;
+  container.appendChild(lbl);
+
+  const list = document.createElement('div');
+  list.className = 'tpl-list';
+  results.forEach(r => list.appendChild(createTplElement(r.tpl, r.pathLabel)));
+  container.appendChild(list);
+}
+
+function onSearchInput() {
+  const val = document.getElementById('searchInput').value;
+  document.getElementById('searchClear').style.display = val ? 'flex' : 'none';
+  render();
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  onSearchInput();
+}
+
+function toggleManage() {
+  isManaging = !isManaging;
+  const btn = document.getElementById('manageBtn');
+  btn.textContent = isManaging ? '完成' : '管理';
+  btn.classList.toggle('active', isManaging);
+  render();
+}
+
+// 目录增删改
+function openFolderModal(folderId) {
+  editingFolderId = folderId;
+  const { node } = resolvePath();
+  const title = document.getElementById('folderModalTitle');
+  const input = document.getElementById('folderNameInput');
+  if (folderId) {
+    const f = node.folders.find(x => x.id === folderId);
+    title.textContent = '重命名目录';
+    input.value = f ? f.name : '';
+  } else {
+    title.textContent = `在“${node.name}”下新建目录`;
+    input.value = '';
+  }
+  document.getElementById('folderModal').classList.add('show');
+  setTimeout(() => input.focus(), 60);
+}
+
+function saveFolder() {
+  const name = document.getElementById('folderNameInput').value.trim();
+  if (!name) return showToast('请输入目录名称');
+  const { node } = resolvePath();
+  if (editingFolderId) {
+    const f = node.folders.find(x => x.id === editingFolderId);
+    if (f) f.name = name;
+  } else {
+    node.folders.push({ id: uid(), name, folders: [], templates: [] });
+  }
+  saveTree();
+  closeModal('folderModal');
+  showToast(editingFolderId ? '已重命名' : '目录已创建');
+}
+
+function deleteFolder(folderId) {
+  const { node } = resolvePath();
+  const f = node.folders.find(x => x.id === folderId);
+  if (!f) return;
+  if (confirm(`确定删除目录“${f.name}”及其下所有子目录和模板吗？`)) {
+    node.folders = node.folders.filter(x => x.id !== folderId);
+    saveTree();
+    showToast('已删除目录');
+  }
+}
+
+// 模板增删改
+function openTplModal(tplId) {
+  editingTplId = tplId;
+  const { node } = resolvePath();
+  const title = document.getElementById('tplModalTitle');
+  const nIn = document.getElementById('tplNameInput');
+  const tIn = document.getElementById('tplTextInput');
+  if (tplId) {
+    const t = node.templates.find(x => x.id === tplId);
+    title.textContent = '编辑模板';
+    nIn.value = t ? t.name : '';
+    tIn.value = t ? t.text : '';
+  } else {
+    title.textContent = `在“${node.name}”下新建模板`;
+    nIn.value = '';
+    tIn.value = '';
+  }
+  document.getElementById('tplModal').classList.add('show');
+  setTimeout(() => nIn.focus(), 60);
+}
+
+function saveTpl() {
+  const name = document.getElementById('tplNameInput').value.trim();
+  const text = document.getElementById('tplTextInput').value.trim();
+  if (!name || !text) return showToast('请填写模板名称和内容');
+  const { node } = resolvePath();
+  if (editingTplId) {
+    const t = node.templates.find(x => x.id === editingTplId);
+    if (t) { t.name = name; t.text = text; }
+  } else {
+    node.templates.push({ id: uid(), name, text });
+  }
+  saveTree();
+  closeModal('tplModal');
+  showToast(editingTplId ? '模板已更新' : '模板已添加');
+}
+
+function deleteTpl(tplId) {
+  const { node } = resolvePath();
+  const t = node.templates.find(x => x.id === tplId);
+  if (!t) return;
+  if (confirm(`确定删除模板“${t.name}”吗？`)) {
+    node.templates = node.templates.filter(x => x.id !== tplId);
+    saveTree();
+    showToast('已删除模板');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// 备份导出与导入
+function exportBackup() {
+  const json = JSON.stringify(tree);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(json)
+      .then(() => showToast('备份已复制到剪贴板，可粘贴到备忘录保存'))
+      .catch(() => prompt('请手动全选复制以下备份数据：', json));
+  } else {
+    prompt('请手动全选复制以下备份数据：', json);
+  }
+}
+
+function openImportModal() {
+  document.getElementById('importText').value = '';
+  document.getElementById('importModal').classList.add('show');
+}
+
+function confirmImport() {
+  const raw = document.getElementById('importText').value.trim();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.id !== 'root' || !Array.isArray(parsed.folders)) {
+      throw new Error('格式不正确');
+    }
+    tree = parsed;
+    currentPath = ['root'];
+    saveTree();
+    closeModal('importModal');
+    showToast('备份导入成功');
+  } catch (e) {
+    showToast('导入失败：JSON 格式有误');
+  }
+}
+
+// 输入框辅助
+function updateCount() {
+  const len = document.getElementById('txt').value.length;
+  document.getElementById('charCount').textContent = `${len} 字`;
+}
+
+function clearTxt() {
+  document.getElementById('txt').value = '';
+  updateCount();
+}
+
+// BLE 连接与发送
+async function connectBLE() {
+  try {
+    showToast('正在搜索 EMR-Key...');
+    const dev = await navigator.bluetooth.requestDevice({
+      filters: [{ name: 'EMR-Key' }],
+      optionalServices: [SERVICE_UUID]
+    });
+    const server = await dev.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    bleChar = await service.getCharacteristic(CHAR_UUID);
+
+    const btn = document.getElementById('connBtn');
+    btn.classList.add('ok');
+    document.getElementById('connText').textContent = 'EMR-Key 已连接';
+    showToast('蓝牙连接成功');
+
+    dev.addEventListener('gattserverdisconnected', () => {
+      bleChar = null;
+      btn.classList.remove('ok');
+      document.getElementById('connText').textContent = '连接蓝牙';
+      showToast('蓝牙已断开');
+    });
+  } catch (e) {
+    showToast('连接未完成');
+  }
+}
+
+function encodeGBK(str) {
+  const out = [];
+  for (const ch of str) {
+    const code = ch.charCodeAt(0);
+    if (code <= 0x7F) {
+      out.push(code);
+    } else if (gbkMap.has(ch)) {
+      const [b1, b2] = gbkMap.get(ch);
+      out.push(b1, b2);
+    }
+  }
+  return new Uint8Array(out);
+}
+
+async function sendText() {
+  await sendRaw(document.getElementById('txt').value);
+}
+
+async function sendRaw(text) {
+  if (!bleChar) return showToast('请先点击右上角连接蓝牙');
+  if (!text) return showToast('内容为空');
+  const bytes = encodeGBK(text);
+  const chunkSize = 80;
+  showToast(`正在发送 (${text.length} 字)...`);
+  try {
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      await bleChar.writeValue(bytes.slice(i, i + chunkSize));
+      await new Promise(r => setTimeout(r, 25));
+    }
+    showToast('已发送至电脑，正在自动输入');
+  } catch (e) {
+    showToast('发送中断，请重连蓝牙');
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+</body>
+</html>
