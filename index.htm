@@ -10,6 +10,8 @@
     --card: #FFFFFF;
     --primary: #007AFF;
     --primary-soft: rgba(0, 122, 255, 0.1);
+    --ai: #5856D6;
+    --ai-soft: rgba(88, 86, 214, 0.1);
     --success: #34C759;
     --danger: #FF3B30;
     --danger-soft: rgba(255, 59, 48, 0.1);
@@ -26,7 +28,7 @@
     background: var(--bg);
     color: var(--text);
     margin: 0;
-    padding: 0 0 48px;
+    padding: 0 0 56px;
     line-height: 1.45;
   }
 
@@ -80,25 +82,12 @@
     transition: transform 0.12s;
   }
   .ble-pill:active { transform: scale(0.96); }
-  .ble-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #C7C7CC;
-  }
-  .ble-pill.ok {
-    background: rgba(52, 199, 89, 0.14);
-    color: #1F8B3D;
-    box-shadow: none;
-  }
-  .ble-pill.ok .ble-dot {
-    background: var(--success);
-    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25);
-  }
+  .ble-dot { width: 8px; height: 8px; border-radius: 50%; background: #C7C7CC; }
+  .ble-pill.ok { background: rgba(52, 199, 89, 0.14); color: #1F8B3D; box-shadow: none; }
+  .ble-pill.ok .ble-dot { background: var(--success); box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25); }
 
   .container { padding: 14px 16px 0; max-width: 680px; margin: 0 auto; }
 
-  /* 通用卡片 */
   .card {
     background: var(--card);
     border-radius: var(--radius);
@@ -146,30 +135,17 @@
     transition: opacity 0.15s, transform 0.1s;
   }
   .btn:active { transform: scale(0.97); opacity: 0.85; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn-ghost { background: #F2F2F7; color: #555; }
   .btn-primary { background: var(--primary); color: #fff; }
+  .btn-ai { background: linear-gradient(135deg, #5856D6, #7A5AF8); color: #fff; }
   .btn-soft { background: var(--primary-soft); color: var(--primary); }
   .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
 
   /* 模板库头部：搜索 + 管理开关 */
-  .lib-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .search-box {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .search-icon {
-    position: absolute;
-    left: 11px;
-    color: var(--text-sub);
-    pointer-events: none;
-  }
+  .lib-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .search-box { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-icon { position: absolute; left: 11px; color: var(--text-sub); pointer-events: none; }
   .search-input {
     width: 100%;
     height: 38px;
@@ -183,114 +159,54 @@
   }
   .search-input:focus { background: #fff; box-shadow: 0 0 0 2px rgba(0,122,255,0.2); }
   .search-clear {
-    position: absolute;
-    right: 8px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: none;
-    background: #AEAEB2;
-    color: #fff;
-    font-size: 12px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
+    position: absolute; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: #AEAEB2; color: #fff; font-size: 12px;
+    display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0;
   }
   .manage-toggle {
-    height: 38px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: none;
-    background: transparent;
-    color: var(--primary);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
+    height: 38px; padding: 0 12px; border-radius: 10px; border: none;
+    background: transparent; color: var(--primary); font-size: 14px;
+    font-weight: 600; cursor: pointer; flex-shrink: 0;
   }
-  .manage-toggle.active {
-    background: var(--primary);
-    color: #fff;
-  }
+  .manage-toggle.active { background: var(--primary); color: #fff; }
 
   /* 面包屑路径条 */
   .breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    overflow-x: auto;
-    padding: 4px 2px 10px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    display: flex; align-items: center; gap: 4px; overflow-x: auto;
+    padding: 4px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .breadcrumb::-webkit-scrollbar { display: none; }
   .crumb {
-    flex-shrink: 0;
-    font-size: 13px;
-    color: var(--text-sub);
-    padding: 4px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    flex-shrink: 0; font-size: 13px; color: var(--text-sub); padding: 4px 8px;
+    border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .crumb:active { background: rgba(0,0,0,0.06); }
   .crumb.current { color: var(--text); font-weight: 600; cursor: default; }
   .crumb-sep { color: #C7C7CC; font-size: 12px; flex-shrink: 0; }
 
-  /* 管理模式工具条 */
-  .manage-toolbar {
-    display: none;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
+  .manage-toolbar { display: none; gap: 8px; margin-bottom: 12px; }
   .manage-toolbar.show { display: flex; }
   .manage-toolbar .btn { flex: 1; padding: 10px 12px; }
 
-  /* 目录与模板分组标题 */
   .group-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-sub);
-    margin: 12px 4px 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
+    font-size: 12px; font-weight: 600; color: var(--text-sub);
+    margin: 12px 4px 6px; text-transform: uppercase; letter-spacing: 0.3px;
   }
   .group-label:first-child { margin-top: 2px; }
 
-  /* 文件夹列表（iOS 设置/文件风格） */
+  /* 文件夹列表 */
   .folder-list .folder-item {
-    display: flex;
-    align-items: center;
-    padding: 12px 14px;
-    gap: 12px;
-    cursor: pointer;
-    position: relative;
-    transition: background 0.12s;
+    display: flex; align-items: center; padding: 12px 14px; gap: 12px;
+    cursor: pointer; position: relative; transition: background 0.12s;
   }
   .folder-list .folder-item:active { background: #F2F2F7; }
   .folder-list .folder-item:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: 52px;
-    right: 0;
-    bottom: 0;
-    height: 0.5px;
-    background: var(--border);
+    content: ""; position: absolute; left: 52px; right: 0; bottom: 0;
+    height: 0.5px; background: var(--border);
   }
   .folder-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: rgba(0, 122, 255, 0.12);
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 122, 255, 0.12);
+    color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .folder-meta { flex: 1; min-width: 0; }
   .folder-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -300,145 +216,104 @@
   /* 模板卡片列表 */
   .tpl-list { display: flex; flex-direction: column; gap: 8px; }
   .tpl-item {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 12px 14px;
-    box-shadow: var(--shadow);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.12s;
+    background: var(--card); border-radius: 12px; padding: 12px 14px;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: transform 0.1s, background 0.12s;
   }
   .tpl-item:active { transform: scale(0.985); background: #FAFAFC; }
   .tpl-body { flex: 1; min-width: 0; }
   .tpl-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
   .tpl-name { font-size: 15px; font-weight: 600; color: var(--text); }
   .tpl-path-tag {
-    font-size: 11px;
-    color: var(--primary);
-    background: var(--primary-soft);
-    padding: 1px 6px;
-    border-radius: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 150px;
+    font-size: 11px; color: var(--primary); background: var(--primary-soft);
+    padding: 1px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; max-width: 150px;
   }
   .tpl-preview {
-    font-size: 13px;
-    color: var(--text-sub);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 13px; color: var(--text-sub); display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .tpl-send-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--primary-soft);
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft);
+    color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
 
-  /* 管理操作按钮组 */
   .item-ops { display: flex; gap: 6px; flex-shrink: 0; }
-  .op-btn {
-    border: none;
-    border-radius: 7px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
+  .op-btn { border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .empty-box { text-align: center; padding: 30px 20px; color: var(--text-sub); font-size: 14px; }
 
-  /* 空状态 */
-  .empty-box {
-    text-align: center;
-    padding: 36px 20px;
-    color: var(--text-sub);
-    font-size: 14px;
-  }
-
-  /* 备份底栏（仅管理模式显示） */
-  .backup-bar {
-    display: none;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 22px;
-  }
+  .backup-bar { display: none; justify-content: center; gap: 12px; margin-top: 16px; }
   .backup-bar.show { display: flex; }
   .backup-link {
-    background: transparent;
-    border: none;
-    color: var(--text-sub);
-    font-size: 13px;
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 6px 8px;
+    background: transparent; border: none; color: var(--text-sub);
+    font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px 8px;
   }
 
-  /* 弹窗（底部抽屉/居中自适应） */
+  /* ====== 底部 AI 病历生成区 ====== */
+  .ai-section { margin-top: 24px; }
+  .ai-card { padding: 14px; border: 1px solid rgba(88, 86, 214, 0.18); }
+  .ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ai-title {
+    font-size: 15px; font-weight: 700; color: var(--ai);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-cfg-btn {
+    background: var(--ai-soft); color: var(--ai); border: none; border-radius: 8px;
+    padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .ai-types {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .ai-types::-webkit-scrollbar { display: none; }
+  .ai-type-chip {
+    flex-shrink: 0; border: 1px solid var(--border); background: #FAFAFC; color: #555;
+    border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .ai-type-chip.active {
+    background: var(--ai); color: #fff; border-color: var(--ai);
+  }
+  .ai-input {
+    width: 100%; min-height: 82px; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+    background: #FAFAFC; resize: none;
+  }
+  .ai-input:focus { border-color: var(--ai); background: #fff; }
+  .ai-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px; gap: 10px;
+  }
+  .ai-tip { font-size: 11px; color: var(--text-sub); line-height: 1.3; }
+
+  /* 弹窗 */
   .modal-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 100;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
   }
   .modal-mask.show { display: flex; }
   .modal {
-    width: 100%;
-    max-width: 420px;
-    background: #fff;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    width: 100%; max-width: 420px; background: #fff; border-radius: 16px;
+    padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); max-height: 88vh; overflow-y: auto;
   }
-  .modal h3 { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
   .modal label { display: block; font-size: 13px; font-weight: 600; color: #555; margin: 12px 0 6px; }
   .modal input, .modal textarea {
-    width: 100%;
-    border: 1px solid #D1D1D6;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    background: #FAFAFC;
+    width: 100%; border: 1px solid #D1D1D6; border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; background: #FAFAFC;
   }
   .modal input:focus, .modal textarea:focus { border-color: var(--primary); background: #fff; }
-  .modal textarea { height: 150px; resize: none; }
+  .modal textarea { height: 140px; resize: none; }
+  .modal-hint { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
   .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
   .modal-btns .btn { flex: 1; padding: 11px; font-size: 15px; }
 
-  /* 轻提示 Toast */
+  /* Toast */
   .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 28px;
-    transform: translateX(-50%) translateY(20px);
-    background: rgba(28, 28, 30, 0.9);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 22px;
-    font-size: 13px;
-    font-weight: 500;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.22s ease;
-    z-index: 200;
-    max-width: 86vw;
-    text-align: center;
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: rgba(28, 28, 30, 0.9); color: #fff; padding: 10px 18px; border-radius: 22px;
+    font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none;
+    transition: all 0.22s ease; z-index: 200; max-width: 86vw; text-align: center;
     box-shadow: 0 4px 16px rgba(0,0,0,0.18);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -461,9 +336,9 @@
   </header>
 
   <main class="container">
-    <!-- 临时输入卡片 -->
+    <!-- 临时输入与发送卡片 -->
     <section class="card input-card">
-      <textarea id="txt" class="input-area" placeholder="粘贴 AI 润色好的病历，或直接语音输入..." oninput="updateCount()"></textarea>
+      <textarea id="txt" class="input-area" placeholder="粘贴病历内容，或由下方 AI 生成后在此核对发送..." oninput="updateCount()"></textarea>
       <div class="input-footer">
         <span class="char-count" id="charCount">0 字</span>
         <div class="input-actions">
@@ -501,14 +376,43 @@
       </button>
     </div>
 
-    <!-- 内容渲染区 -->
+    <!-- 目录与模板渲染区 -->
     <div id="contentArea"></div>
 
-    <!-- 备份导出/导入（仅管理模式显示） -->
+    <!-- 备份导出/导入 -->
     <div id="backupBar" class="backup-bar">
       <button class="backup-link" onclick="exportBackup()">复制数据备份</button>
       <button class="backup-link" onclick="openImportModal()">导入备份</button>
     </div>
+
+    <!-- ====== 底部 AI 病历生成区 ====== -->
+    <section class="ai-section">
+      <div class="card ai-card">
+        <div class="ai-header">
+          <div class="ai-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+            DeepSeek AI 病历生成
+          </div>
+          <button class="ai-cfg-btn" onclick="openAiConfig()">API 设置</button>
+        </div>
+
+        <div class="ai-types" id="aiTypes">
+          <button class="ai-type-chip active" data-type="现病史" onclick="selectAiType(this)">现病史</button>
+          <button class="ai-type-chip" data-type="日常病程记录" onclick="selectAiType(this)">日常病程</button>
+          <button class="ai-type-chip" data-type="首次病程记录" onclick="selectAiType(this)">首次病程</button>
+          <button class="ai-type-chip" data-type="出院小结与医嘱" onclick="selectAiType(this)">出院小结</button>
+        </div>
+
+        <textarea id="aiBrief" class="ai-input" placeholder="用手机语音说出大概情况（请勿包含患者姓名、住院号等隐私）。例如：男56岁，咳嗽咳痰3天，黄脓痰，伴发热最高38.5，无胸痛，双肺可闻及湿啰音，拟抗感染治疗..."></textarea>
+
+        <div class="ai-footer">
+          <span class="ai-tip">遵循医学严谨性 · 严禁编造数据<br>生成后自动填入上方框供核对</span>
+          <button id="aiGenBtn" class="btn btn-ai" onclick="generateMedicalRecord()">
+            生成病历
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 目录新建/重命名弹窗 -->
@@ -552,12 +456,35 @@
     </div>
   </div>
 
+  <!-- AI API 配置弹窗 -->
+  <div class="modal-mask" id="aiConfigModal">
+    <div class="modal">
+      <h3>DeepSeek API 设置</h3>
+      <label for="aiBaseUrl">接口地址 (Base URL)</label>
+      <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/chat/completions">
+      <div class="modal-hint">支持 DeepSeek 官方或硅基流动(SiliconFlow)等兼容接口</div>
+
+      <label for="aiModel">模型名称 (Model)</label>
+      <input type="text" id="aiModel" placeholder="deepseek-chat">
+      <div class="modal-hint">官方填 deepseek-chat；硅基流动可填 deepseek-ai/DeepSeek-V3</div>
+
+      <label for="aiKey">API Key（仅保存在本机，不会上传）</label>
+      <input type="password" id="aiKey" placeholder="sk-...">
+
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="closeModal('aiConfigModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveAiConfig()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
-const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
-const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
-const STORAGE_KEY  = 'emr_tree_v3';
+const SERVICE_UUID   = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const CHAR_UUID      = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+const STORAGE_KEY    = 'emr_tree_v3';
+const AI_CONFIG_KEY  = 'emr_ai_config_v1';
 
 let bleChar = null;
 let isManaging = false;
@@ -565,6 +492,7 @@ let currentPath = ['root'];
 let editingFolderId = null;
 let editingTplId = null;
 let toastTimer = null;
+let selectedAiType = '现病史';
 
 function uid() {
   return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -581,16 +509,7 @@ const defaultTree = {
         {
           id: 'f_exam',
           name: '体格检查',
-          folders: [
-            {
-              id: 'f_chest',
-              name: '心肺专科',
-              folders: [],
-              templates: [
-                { id: 't_1', name: '心肺常规阴性', text: '胸廓对称无畸形，双肺呼吸音清，未闻及干湿性啰音。心前区无隆起，心率齐，各瓣膜听诊区未闻及病理性杂音。' }
-              ]
-            }
-          ],
+          folders: [],
           templates: [
             { id: 't_2', name: '全身常规查体', text: '神志清，精神可，呼吸平稳。双肺呼吸音清，未闻及干湿性啰音。心率齐，各瓣膜听诊区未闻及病理性杂音。腹软，无压痛及反跳痛，双下肢无水肿。' },
             { id: 't_3', name: '一般阴性体征', text: '无畏寒发热，无胸闷胸痛，无恶心呕吐，无腹痛腹泻，饮食睡眠可，二便正常。' }
@@ -628,29 +547,6 @@ function loadTree() {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.id === 'root') return parsed;
     }
-    // 兼容迁移 v2 数据
-    const v2 = localStorage.getItem('emr_templates_v2');
-    if (v2) {
-      const list = JSON.parse(v2);
-      if (Array.isArray(list) && list.length) {
-        return {
-          id: 'root',
-          name: '全部目录',
-          folders: list.map(m => ({
-            id: uid(),
-            name: m.name,
-            folders: (m.subs || []).map(s => ({
-              id: uid(),
-              name: s.name,
-              folders: [],
-              templates: (s.templates || []).map(t => ({ id: uid(), name: t.name, text: t.text }))
-            })),
-            templates: []
-          })),
-          templates: []
-        };
-      }
-    }
   } catch (e) {}
   return JSON.parse(JSON.stringify(defaultTree));
 }
@@ -660,7 +556,6 @@ function saveTree() {
   render();
 }
 
-// 根据路径数组获取节点及面包屑对象
 function resolvePath() {
   let node = tree;
   const crumbs = [tree];
@@ -676,7 +571,6 @@ function resolvePath() {
   return { node, crumbs };
 }
 
-// 统计文件夹下所有后代子目录与模板总数
 function countStats(folder) {
   let fCount = (folder.folders || []).length;
   let tCount = (folder.templates || []).length;
@@ -703,7 +597,6 @@ const gbkMap = new Map();
   }
 })();
 
-// 渲染主入口
 function render() {
   const kw = document.getElementById('searchInput').value.trim().toLowerCase();
   const bcEl = document.getElementById('breadcrumb');
@@ -725,7 +618,6 @@ function render() {
 
   const { node, crumbs } = resolvePath();
 
-  // 渲染面包屑
   bcEl.innerHTML = '';
   crumbs.forEach((c, idx) => {
     if (idx > 0) {
@@ -738,16 +630,12 @@ function render() {
     item.className = 'crumb' + (idx === crumbs.length - 1 ? ' current' : '');
     item.textContent = c.name;
     if (idx < crumbs.length - 1) {
-      item.onclick = () => {
-        currentPath = currentPath.slice(0, idx + 1);
-        render();
-      };
+      item.onclick = () => { currentPath = currentPath.slice(0, idx + 1); render(); };
     }
     bcEl.appendChild(item);
   });
   bcEl.scrollLeft = bcEl.scrollWidth;
 
-  // 渲染目录和模板
   contentEl.innerHTML = '';
   const folders = node.folders || [];
   const templates = node.templates || [];
@@ -787,7 +675,6 @@ function render() {
       if (isManaging) {
         const ops = document.createElement('div');
         ops.className = 'item-ops';
-
         const renBtn = document.createElement('button');
         renBtn.className = 'op-btn btn-soft';
         renBtn.textContent = '改名';
@@ -807,10 +694,7 @@ function render() {
         row.appendChild(chev);
       }
 
-      row.onclick = () => {
-        currentPath.push(f.id);
-        render();
-      };
+      row.onclick = () => { currentPath.push(f.id); render(); };
       card.appendChild(row);
     });
     contentEl.appendChild(card);
@@ -853,14 +737,12 @@ function createTplElement(t, pathLabel) {
   const prev = document.createElement('div');
   prev.className = 'tpl-preview';
   prev.textContent = t.text;
-
   body.append(titleRow, prev);
   item.appendChild(body);
 
   if (isManaging && !pathLabel) {
     const ops = document.createElement('div');
     ops.className = 'item-ops';
-
     const editBtn = document.createElement('button');
     editBtn.className = 'op-btn btn-soft';
     editBtn.textContent = '编辑';
@@ -880,11 +762,9 @@ function createTplElement(t, pathLabel) {
     item.appendChild(sendIcon);
     item.onclick = () => sendRaw(t.text);
   }
-
   return item;
 }
 
-// 全局搜索
 function renderSearchResults(kw, container) {
   const results = [];
   function walk(node, pathNames) {
@@ -893,9 +773,7 @@ function renderSearchResults(kw, container) {
         results.push({ tpl: t, pathLabel: pathNames.length ? pathNames.join(' / ') : '根目录' });
       }
     }
-    for (const f of (node.folders || [])) {
-      walk(f, pathNames.concat(f.name));
-    }
+    for (const f of (node.folders || [])) walk(f, pathNames.concat(f.name));
   }
   walk(tree, []);
 
@@ -920,11 +798,7 @@ function onSearchInput() {
   document.getElementById('searchClear').style.display = val ? 'flex' : 'none';
   render();
 }
-
-function clearSearch() {
-  document.getElementById('searchInput').value = '';
-  onSearchInput();
-}
+function clearSearch() { document.getElementById('searchInput').value = ''; onSearchInput(); }
 
 function toggleManage() {
   isManaging = !isManaging;
@@ -934,7 +808,6 @@ function toggleManage() {
   render();
 }
 
-// 目录增删改
 function openFolderModal(folderId) {
   editingFolderId = folderId;
   const { node } = resolvePath();
@@ -978,7 +851,6 @@ function deleteFolder(folderId) {
   }
 }
 
-// 模板增删改
 function openTplModal(tplId) {
   editingTplId = tplId;
   const { node } = resolvePath();
@@ -1026,11 +898,8 @@ function deleteTpl(tplId) {
   }
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('show');
-}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-// 备份导出与导入
 function exportBackup() {
   const json = JSON.stringify(tree);
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1051,9 +920,7 @@ function confirmImport() {
   const raw = document.getElementById('importText').value.trim();
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || parsed.id !== 'root' || !Array.isArray(parsed.folders)) {
-      throw new Error('格式不正确');
-    }
+    if (!parsed || parsed.id !== 'root' || !Array.isArray(parsed.folders)) throw new Error();
     tree = parsed;
     currentPath = ['root'];
     saveTree();
@@ -1064,18 +931,111 @@ function confirmImport() {
   }
 }
 
-// 输入框辅助
+// ====== DeepSeek AI 病历生成逻辑 ======
+function getAiConfig() {
+  try {
+    const raw = localStorage.getItem(AI_CONFIG_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    baseUrl: 'https://api.deepseek.com/chat/completions',
+    model: 'deepseek-chat',
+    apiKey: ''
+  };
+}
+
+function openAiConfig() {
+  const cfg = getAiConfig();
+  document.getElementById('aiBaseUrl').value = cfg.baseUrl || 'https://api.deepseek.com/chat/completions';
+  document.getElementById('aiModel').value = cfg.model || 'deepseek-chat';
+  document.getElementById('aiKey').value = cfg.apiKey || '';
+  document.getElementById('aiConfigModal').classList.add('show');
+}
+
+function saveAiConfig() {
+  const baseUrl = document.getElementById('aiBaseUrl').value.trim();
+  const model = document.getElementById('aiModel').value.trim();
+  const apiKey = document.getElementById('aiKey').value.trim();
+  if (!baseUrl || !model || !apiKey) return showToast('请完整填写接口地址、模型名和 API Key');
+  localStorage.setItem(AI_CONFIG_KEY, JSON.stringify({ baseUrl, model, apiKey }));
+  closeModal('aiConfigModal');
+  showToast('API 配置已保存在本机');
+}
+
+function selectAiType(el) {
+  document.querySelectorAll('.ai-type-chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedAiType = el.dataset.type;
+}
+
+async function generateMedicalRecord() {
+  const brief = document.getElementById('aiBrief').value.trim();
+  if (!brief) return showToast('请先输入或语音念出患者大概情况');
+
+  const cfg = getAiConfig();
+  if (!cfg.apiKey) {
+    showToast('请先点击“API 设置”填入 API Key');
+    openAiConfig();
+    return;
+  }
+
+  const btn = document.getElementById('aiGenBtn');
+  btn.disabled = true;
+  btn.textContent = '生成中...';
+
+  const systemPrompt = `你是一位严谨的中国临床资深主治医师，精通国家《病历书写基本规范》。
+请根据用户口述或简述的病情，撰写规范的【${selectedAiType}】。
+必须严格遵守以下医学严谨性原则：
+1. 严禁编造或虚构任何未提及的体征、生命体征数值、检验检查结果或诊疗经过；如常规必要信息缺失，请用“[待补]”标出，不得自行臆造。
+2. 将口语化描述准确转化为标准医学专业术语，逻辑清晰、时间线明确、用词客观简洁。
+3. 仅输出可直接粘贴进电子病历系统的纯文本内容，绝对不要使用任何 Markdown 格式符号（如 **、#、- 等），也不要输出开场白或解释说明。`;
+
+  try {
+    const res = await fetch(cfg.baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${cfg.apiKey}`
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0.3,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: brief }
+        ]
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 60)}`);
+    }
+
+    const data = await res.json();
+    const content = data.choices?.[0]?.message?.content?.trim();
+    if (!content) throw new Error('接口未返回有效文本');
+
+    // 填入顶部发送框并平滑滚动到顶部供核对
+    const txtEl = document.getElementById('txt');
+    txtEl.value = content;
+    updateCount();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('病历已生成，请核对后发送到电脑');
+  } catch (e) {
+    showToast('生成失败：' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '生成病历';
+  }
+}
+
+// ====== 输入框与 BLE 逻辑 ======
 function updateCount() {
-  const len = document.getElementById('txt').value.length;
-  document.getElementById('charCount').textContent = `${len} 字`;
+  document.getElementById('charCount').textContent = `${document.getElementById('txt').value.length} 字`;
 }
+function clearTxt() { document.getElementById('txt').value = ''; updateCount(); }
 
-function clearTxt() {
-  document.getElementById('txt').value = '';
-  updateCount();
-}
-
-// BLE 连接与发送
 async function connectBLE() {
   try {
     showToast('正在搜索 EMR-Key...');
@@ -1107,19 +1067,13 @@ function encodeGBK(str) {
   const out = [];
   for (const ch of str) {
     const code = ch.charCodeAt(0);
-    if (code <= 0x7F) {
-      out.push(code);
-    } else if (gbkMap.has(ch)) {
-      const [b1, b2] = gbkMap.get(ch);
-      out.push(b1, b2);
-    }
+    if (code <= 0x7F) out.push(code);
+    else if (gbkMap.has(ch)) { const [b1, b2] = gbkMap.get(ch); out.push(b1, b2); }
   }
   return new Uint8Array(out);
 }
 
-async function sendText() {
-  await sendRaw(document.getElementById('txt').value);
-}
+async function sendText() { await sendRaw(document.getElementById('txt').value); }
 
 async function sendRaw(text) {
   if (!bleChar) return showToast('请先点击右上角连接蓝牙');
@@ -1143,7 +1097,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
 render();
