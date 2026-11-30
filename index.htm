@@ -2,1009 +2,659 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>病历快输助手</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>病历快输助手 (五笔直输版)</title>
 <style>
-  :root {
-    --bg: #F2F2F7;
-    --card: #FFFFFF;
-    --primary: #007AFF;
-    --primary-soft: rgba(0, 122, 255, 0.1);
-    --ai: #5856D6;
-    --ai-soft: rgba(88, 86, 214, 0.1);
-    --success: #34C759;
-    --danger: #FF3B30;
-    --danger-soft: rgba(255, 59, 48, 0.1);
-    --text: #1C1C1E;
-    --text-sub: #8E8E93;
-    --border: #E5E5EA;
-    --radius: 14px;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 14px; background: #f2f3f5; margin: 0; color: #1c1c1e; padding-bottom: 50px; }
+  button { border: none; border-radius: 8px; padding: 10px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .app-title { font-size: 17px; font-weight: 700; }
+  .pill-conn { background: #007aff; color: #fff; font-size: 13px; padding: 7px 12px; border-radius: 20px; }
+  .pill-conn.ok { background: #34c759; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  textarea, input[type="text"], input[type="password"], select { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #d1d1d6; border-radius: 8px; background: #fff; font-family: inherit; }
+  #txt { height: 145px; line-height: 1.5; }
+  .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .btn-send { flex: 2; background: #ff9500; color: #fff; font-size: 16px; padding: 12px; }
+  .btn-clear { flex: 1; background: #e5e5ea; color: #333; padding: 12px; }
+  .mode-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: #555; }
+  .mode-row select { width: auto; padding: 5px 8px; font-size: 13px; }
+  #status { font-size: 13px; color: #666; margin-top: 8px; text-align: center; min-height: 18px; }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 0 0 56px;
-    line-height: 1.45;
-  }
+  /* AI 语音与总结区 */
+  .ai-btns { display: flex; gap: 8px; }
+  .btn-rec { flex: 1; background: #ff3b30; color: #fff; font-size: 14px; }
+  .btn-rec.recording { background: #1c1c1e; }
+  .btn-file { flex: 1; background: #e8f2ff; color: #007aff; font-size: 14px; }
+  .btn-gen { width: 100%; background: #5856d6; color: #fff; margin-top: 8px; font-size: 14px; }
 
-  .topbar {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(242, 242, 247, 0.85);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 0.5px solid rgba(0,0,0,0.06);
-  }
-  .app-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
-  .app-logo {
-    width: 26px; height: 26px; border-radius: 7px;
-    background: linear-gradient(135deg, #0A84FF, #0055D4);
-    display: inline-flex; align-items: center; justify-content: center; color: #fff;
-  }
+  /* 三级目录与模板 */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+  .sec-title { font-size: 14px; font-weight: 700; color: #555; }
+  .link-btn { background: transparent; color: #007aff; font-size: 13px; padding: 4px 6px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; }
+  .tab { background: #e5e5ea; color: #333; padding: 6px 12px; border-radius: 16px; font-size: 13px; white-space: nowrap; font-weight: 500; }
+  .tab.active { background: #007aff; color: #fff; }
+  .sub-tab { background: #fff; border: 1px solid #d1d1d6; color: #333; padding: 5px 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; font-weight: 500; }
+  .sub-tab.active { border-color: #007aff; color: #007aff; background: #eef6ff; }
+  .tpl-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .btn-tpl { background: #fff; color: #1c1c1e; border: 1px solid #d1d1d6; font-size: 14px; padding: 9px 12px; font-weight: 500; text-align: left; }
+  .btn-tpl:active { background: #e5e5ea; }
 
-  .ble-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-    border-radius: 20px; border: none; background: #fff; color: var(--text);
-    font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    cursor: pointer; transition: transform 0.12s;
-  }
-  .ble-pill:active { transform: scale(0.96); }
-  .ble-dot { width: 8px; height: 8px; border-radius: 50%; background: #C7C7CC; }
-  .ble-pill.ok { background: rgba(52, 199, 89, 0.14); color: #1F8B3D; box-shadow: none; }
-  .ble-pill.ok .ble-dot { background: var(--success); box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25); }
+  /* 管理列表 */
+  .mgr-box { display: none; }
+  .mgr-box.show { display: block; }
+  .mgr-item { background: #fff; border: 1px solid #e5e5ea; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn-xs { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+  .btn-blue { background: #e8f2ff; color: #007aff; }
+  .btn-red { background: #ffeceb; color: #ff3b30; }
 
-  .container { padding: 14px 16px 0; max-width: 680px; margin: 0 auto; }
-  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-
-  .input-card { padding: 12px 14px; margin-bottom: 18px; }
-  .input-area {
-    width: 100%; min-height: 112px; border: none; outline: none; resize: none;
-    font-size: 15px; font-family: inherit; color: var(--text); background: transparent; padding: 0;
-  }
-  .input-area::placeholder { color: #AEAEB2; }
-  .input-footer {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-top: 10px; margin-top: 8px; border-top: 0.5px solid var(--border);
-  }
-  .char-count { font-size: 12px; color: var(--text-sub); }
-  .input-actions { display: flex; gap: 8px; }
-
-  .btn {
-    border: none; border-radius: 10px; font-size: 14px; font-weight: 600; padding: 8px 14px;
-    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    transition: opacity 0.15s, transform 0.1s;
-  }
-  .btn:active { transform: scale(0.97); opacity: 0.85; }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-  .btn-ghost { background: #F2F2F7; color: #555; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-ai { background: linear-gradient(135deg, #5856D6, #7A5AF8); color: #fff; }
-  .btn-soft { background: var(--primary-soft); color: var(--primary); }
-  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
-
-  .lib-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .search-box { flex: 1; position: relative; display: flex; align-items: center; }
-  .search-icon { position: absolute; left: 11px; color: var(--text-sub); pointer-events: none; }
-  .search-input {
-    width: 100%; height: 38px; border: none; border-radius: 10px;
-    background: rgba(142, 142, 147, 0.14); padding: 0 32px 0 34px;
-    font-size: 14px; color: var(--text); outline: none;
-  }
-  .search-input:focus { background: #fff; box-shadow: 0 0 0 2px rgba(0,122,255,0.2); }
-  .search-clear {
-    position: absolute; right: 8px; width: 20px; height: 20px; border-radius: 50%;
-    border: none; background: #AEAEB2; color: #fff; font-size: 12px;
-    display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0;
-  }
-  .manage-toggle {
-    height: 38px; padding: 0 12px; border-radius: 10px; border: none;
-    background: transparent; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; flex-shrink: 0;
-  }
-  .manage-toggle.active { background: var(--primary); color: #fff; }
-
-  .breadcrumb {
-    display: flex; align-items: center; gap: 4px; overflow-x: auto;
-    padding: 4px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .breadcrumb::-webkit-scrollbar { display: none; }
-  .crumb {
-    flex-shrink: 0; font-size: 13px; color: var(--text-sub); padding: 4px 8px;
-    border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-  }
-  .crumb:active { background: rgba(0,0,0,0.06); }
-  .crumb.current { color: var(--text); font-weight: 600; cursor: default; }
-  .crumb-sep { color: #C7C7CC; font-size: 12px; flex-shrink: 0; }
-
-  .manage-toolbar { display: none; gap: 8px; margin-bottom: 12px; }
-  .manage-toolbar.show { display: flex; }
-  .manage-toolbar .btn { flex: 1; padding: 10px 12px; }
-
-  .group-label {
-    font-size: 12px; font-weight: 600; color: var(--text-sub);
-    margin: 12px 4px 6px; text-transform: uppercase; letter-spacing: 0.3px;
-  }
-  .group-label:first-child { margin-top: 2px; }
-
-  .folder-list .folder-item {
-    display: flex; align-items: center; padding: 12px 14px; gap: 12px;
-    cursor: pointer; position: relative; transition: background 0.12s;
-  }
-  .folder-list .folder-item:active { background: #F2F2F7; }
-  .folder-list .folder-item:not(:last-child)::after {
-    content: ""; position: absolute; left: 52px; right: 0; bottom: 0; height: 0.5px; background: var(--border);
-  }
-  .folder-icon {
-    width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 122, 255, 0.12);
-    color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .folder-meta { flex: 1; min-width: 0; }
-  .folder-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .folder-sub { font-size: 12px; color: var(--text-sub); margin-top: 1px; }
-  .chevron { color: #C7C7CC; flex-shrink: 0; }
-
-  .tpl-list { display: flex; flex-direction: column; gap: 8px; }
-  .tpl-item {
-    background: var(--card); border-radius: 12px; padding: 12px 14px;
-    box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
-    cursor: pointer; transition: transform 0.1s, background 0.12s;
-  }
-  .tpl-item:active { transform: scale(0.985); background: #FAFAFC; }
-  .tpl-body { flex: 1; min-width: 0; }
-  .tpl-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-  .tpl-name { font-size: 15px; font-weight: 600; color: var(--text); }
-  .tpl-path-tag {
-    font-size: 11px; color: var(--primary); background: var(--primary-soft);
-    padding: 1px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden;
-    text-overflow: ellipsis; max-width: 150px;
-  }
-  .tpl-preview {
-    font-size: 13px; color: var(--text-sub); display: -webkit-box;
-    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .tpl-send-icon {
-    width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft);
-    color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-
-  .item-ops { display: flex; gap: 6px; flex-shrink: 0; }
-  .op-btn { border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .empty-box { text-align: center; padding: 30px 20px; color: var(--text-sub); font-size: 14px; }
-
-  .backup-bar { display: none; justify-content: center; gap: 12px; margin-top: 16px; }
-  .backup-bar.show { display: flex; }
-  .backup-link {
-    background: transparent; border: none; color: var(--text-sub);
-    font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px 8px;
-  }
-
-  /* ====== 底部 AI 病历生成区 ====== */
-  .ai-section { margin-top: 24px; }
-  .ai-card { padding: 14px; border: 1px solid rgba(88, 86, 214, 0.18); }
-  .ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .ai-title { font-size: 15px; font-weight: 700; color: var(--ai); display: flex; align-items: center; gap: 6px; }
-  .ai-cfg-btn {
-    background: var(--ai-soft); color: var(--ai); border: none; border-radius: 8px;
-    padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  .ai-types {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .ai-types::-webkit-scrollbar { display: none; }
-  .ai-type-chip {
-    flex-shrink: 0; border: 1px solid var(--border); background: #FAFAFC; color: #555;
-    border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  .ai-type-chip.active { background: var(--ai); color: #fff; border-color: var(--ai); }
-
-  /* 录音与导入音频工具栏 */
-  .audio-bar { display: flex; gap: 8px; margin-bottom: 10px; }
-  .btn-rec {
-    flex: 1; background: #F2F2F7; color: var(--text); border: 1px solid var(--border);
-    padding: 9px 12px; font-size: 13px; border-radius: 10px;
-  }
-  .btn-rec.recording {
-    background: var(--danger-soft); color: var(--danger); border-color: rgba(255,59,48,0.35);
-    animation: pulse 1.4s infinite;
-  }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-  .btn-upload {
-    flex: 1; background: var(--ai-soft); color: var(--ai); border: 1px solid rgba(88,86,214,0.2);
-    padding: 9px 12px; font-size: 13px; border-radius: 10px;
-  }
-
-  .ai-input {
-    width: 100%; min-height: 86px; border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
-    background: #FAFAFC; resize: none;
-  }
-  .ai-input:focus { border-color: var(--ai); background: #fff; }
-  .ai-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
-  .ai-tip { font-size: 11px; color: var(--text-sub); line-height: 1.3; }
+  /* 底部工具栏 */
+  .footer-bar { display: flex; justify-content: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
 
   /* 弹窗 */
-  .modal-mask {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
-  }
-  .modal-mask.show { display: flex; }
-  .modal {
-    width: 100%; max-width: 420px; background: #fff; border-radius: 16px;
-    padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); max-height: 88vh; overflow-y: auto;
-  }
-  .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
-  .modal h4 { margin: 16px 0 4px; font-size: 14px; color: var(--ai); border-top: 1px solid var(--border); padding-top: 12px; }
-  .modal label { display: block; font-size: 13px; font-weight: 600; color: #555; margin: 10px 0 5px; }
-  .modal input, .modal textarea {
-    width: 100%; border: 1px solid #D1D1D6; border-radius: 10px;
-    padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; background: #FAFAFC;
-  }
-  .modal input:focus, .modal textarea:focus { border-color: var(--primary); background: #fff; }
-  .modal textarea { height: 140px; resize: none; }
-  .modal-hint { font-size: 11.5px; color: var(--text-sub); margin-top: 4px; }
-  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
-  .modal-btns .btn { flex: 1; padding: 11px; font-size: 15px; }
-
-  .toast {
-    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
-    background: rgba(28, 28, 30, 0.9); color: #fff; padding: 10px 18px; border-radius: 22px;
-    font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none;
-    transition: all 0.22s ease; z-index: 200; max-width: 86vw; text-align: center;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+  .mask.show { display: flex; }
+  .modal { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 16px; max-height: 85vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 10px; font-size: 17px; }
+  .modal label { display: block; font-size: 13px; color: #666; margin: 10px 0 4px; }
 </style>
 </head>
 <body>
+  <div class="top-bar">
+    <span class="app-title">病历快输助手</span>
+    <button id="connBtn" class="pill-conn" onclick="connectBLE()">连接 EMR-Key</button>
+  </div>
 
-  <header class="topbar">
-    <div class="app-title">
-      <span class="app-logo">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>
-      </span>
-      病历快输
+  <div class="card">
+    <textarea id="txt" placeholder="粘贴病历或点击下方快捷模板发送..."></textarea>
+    <div class="mode-row">
+      <span>发送协议：</span>
+      <select id="sendMode">
+        <option value="wubi">86五笔直输 (电脑需切到五笔输入法)</option>
+        <option value="ascii">纯英文/数字直输</option>
+      </select>
     </div>
-    <button id="connBtn" class="ble-pill" onclick="connectBLE()">
-      <span class="ble-dot"></span>
-      <span id="connText">连接蓝牙</span>
-    </button>
-  </header>
-
-  <main class="container">
-    <!-- 顶部发送区 -->
-    <section class="card input-card">
-      <textarea id="txt" class="input-area" placeholder="粘贴病历内容，或由下方录音/AI生成后在此核对发送..." oninput="updateCount()"></textarea>
-      <div class="input-footer">
-        <span class="char-count" id="charCount">0 字</span>
-        <div class="input-actions">
-          <button class="btn btn-ghost" onclick="clearTxt()">清空</button>
-          <button class="btn btn-primary" onclick="sendText()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            发送到电脑
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 搜索与管理栏 -->
-    <div class="lib-header">
-      <div class="search-box">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="searchInput" class="search-input" type="text" placeholder="全局搜索所有目录模板..." oninput="onSearchInput()">
-        <button id="searchClear" class="search-clear" onclick="clearSearch()">×</button>
-      </div>
-      <button id="manageBtn" class="manage-toggle" onclick="toggleManage()">管理</button>
+    <div class="row">
+      <button class="btn-send" onclick="sendText()">发送到电脑病历框</button>
+      <button class="btn-clear" onclick="document.getElementById('txt').value=''">清空</button>
     </div>
+    <div id="status">未连接蓝牙</div>
+  </div>
 
-    <nav id="breadcrumb" class="breadcrumb"></nav>
-
-    <div id="manageToolbar" class="manage-toolbar">
-      <button class="btn btn-soft" onclick="openFolderModal(null)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-        新建下级目录
-      </button>
-      <button class="btn btn-primary" onclick="openTplModal(null)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        新建模板
-      </button>
+  <div class="card">
+    <div class="ai-btns">
+      <button id="recBtn" class="btn-rec" onclick="toggleRecord()">现场录音</button>
+      <button class="btn-file" onclick="document.getElementById('audioInput').click()">导入本地录音</button>
+      <input type="file" id="audioInput" accept="audio/*,.m4a,.mp3,.wav" style="display:none" onchange="handleAudioFile(this.files[0])">
     </div>
+    <textarea id="rawNote" rows="3" style="margin-top:8px;" placeholder="语音转写原文或病情要点简述..."></textarea>
+    <button class="btn-gen" onclick="generateEMR()">DeepSeek 生成规范病历并填入上方</button>
+  </div>
 
-    <div id="contentArea"></div>
+  <div class="sec-head">
+    <span class="sec-title" id="secTitle">快捷病历模板</span>
+    <button class="link-btn" id="mgrToggleBtn" onclick="toggleMgr()">管理目录/模板</button>
+  </div>
 
-    <div id="backupBar" class="backup-bar">
-      <button class="backup-link" onclick="exportBackup()">复制数据备份</button>
-      <button class="backup-link" onclick="openImportModal()">导入备份</button>
+  <div id="useView">
+    <div class="tabs" id="catTabs"></div>
+    <div class="tabs" id="subTabs"></div>
+    <div class="tpl-grid" id="tplGrid"></div>
+  </div>
+
+  <div id="mgrView" class="mgr-box">
+    <div class="row" style="margin-bottom:8px;">
+      <button class="btn-blue" style="flex:1" onclick="addCat()">+ 主目录</button>
+      <button class="btn-blue" style="flex:1" onclick="addSub()">+ 子目录</button>
+      <button class="btn-blue" style="flex:1" onclick="openTplModal(-1)">+ 模板</button>
     </div>
+    <div class="tabs" id="mgrCatTabs"></div>
+    <div class="tabs" id="mgrSubTabs"></div>
+    <div id="mgrTplList"></div>
+  </div>
 
-    <!-- ====== 底部 AI 病历生成区（支持录音 + 本地音频） ====== -->
-    <section class="ai-section">
-      <div class="card ai-card">
-        <div class="ai-header">
-          <div class="ai-title">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-            DeepSeek 录音/AI 病历生成
-          </div>
-          <button class="ai-cfg-btn" onclick="openAiConfig()">API 设置</button>
-        </div>
+  <div class="footer-bar">
+    <button class="link-btn" onclick="openWubiModal()">五笔词库设置 (<span id="dictCount">0</span>字)</button>
+    <button class="link-btn" onclick="openApiModal()">DeepSeek API 设置</button>
+    <button class="link-btn" onclick="backupData()">复制数据备份</button>
+  </div>
 
-        <div class="ai-types" id="aiTypes">
-          <button class="ai-type-chip active" data-type="现病史" onclick="selectAiType(this)">现病史</button>
-          <button class="ai-type-chip" data-type="日常病程记录" onclick="selectAiType(this)">日常病程</button>
-          <button class="ai-type-chip" data-type="首次病程记录" onclick="selectAiType(this)">首次病程</button>
-          <button class="ai-type-chip" data-type="出院小结与医嘱" onclick="selectAiType(this)">出院小结</button>
-        </div>
-
-        <!-- 录音与导入本地音频按钮 -->
-        <div class="audio-bar">
-          <button id="recBtn" class="btn btn-rec" onclick="toggleRecording()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            <span id="recText">现场录音</span>
-          </button>
-          <button id="uploadBtn" class="btn btn-upload" onclick="document.getElementById('audioFileInput').click()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            导入本地录音
-          </button>
-          <input type="file" id="audioFileInput" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" style="display:none" onchange="handleAudioFile(this)">
-        </div>
-
-        <textarea id="aiBrief" class="ai-input" placeholder="点击上方“现场录音”或“导入本地录音”自动转写，也可直接打字/口述病情..."></textarea>
-
-        <div class="ai-footer">
-          <span class="ai-tip" id="aiStatusTip">录音转写后将自动总结生成病历<br>遵循医学严谨性 · 严禁编造数据</span>
-          <button id="aiGenBtn" class="btn btn-ai" onclick="generateMedicalRecord()">生成病历</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 目录新建/重命名弹窗 -->
-  <div class="modal-mask" id="folderModal">
+  <!-- 模板编辑弹窗 -->
+  <div class="mask" id="tplModal">
     <div class="modal">
-      <h3 id="folderModalTitle">新建目录</h3>
-      <label for="folderNameInput">目录名称</label>
-      <input type="text" id="folderNameInput" placeholder="例如：呼吸内科 / 查体记录">
-      <div class="modal-btns">
-        <button class="btn btn-ghost" onclick="closeModal('folderModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveFolder()">保存</button>
+      <h3 id="tplModalTitle">编辑模板</h3>
+      <label>模板名称</label>
+      <input type="text" id="mTplName" placeholder="例如：常规查体">
+      <label>病历内容</label>
+      <textarea id="mTplText" rows="6"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-clear" onclick="closeModal('tplModal')">取消</button>
+        <button class="btn-send" style="background:#007aff;" onclick="saveTpl()">保存</button>
       </div>
     </div>
   </div>
 
-  <!-- 模板新建/编辑弹窗 -->
-  <div class="modal-mask" id="tplModal">
+  <!-- 五笔词库管理弹窗 -->
+  <div class="mask" id="wubiModal">
     <div class="modal">
-      <h3 id="tplModalTitle">新建模板</h3>
-      <label for="tplNameInput">模板名称</label>
-      <input type="text" id="tplNameInput" placeholder="例如：双肺常规查体">
-      <label for="tplTextInput">模板内容</label>
-      <textarea id="tplTextInput" placeholder="输入要自动敲进电子病历的文本..."></textarea>
-      <div class="modal-btns">
-        <button class="btn btn-ghost" onclick="closeModal('tplModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveTpl()">保存</button>
+      <h3>86五笔词库与生僻字扩展</h3>
+      <p style="font-size:13px;color:#666;margin:4px 0 8px;">已内置高频医疗与通用汉字。如遇未收录生僻字，可在下方补充“汉字=五笔码”，或直接导入电脑上的完整五笔码表(.txt)。</p>
+      <label>自定义补充映射（每行一条，如：骶=qey 或 膝=eswi）</label>
+      <textarea id="customWubiTxt" rows="4" placeholder="骶=qey&#10;踝=khjs"></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-blue" style="flex:1" onclick="saveCustomWubi()">保存自定义词条</button>
+        <button class="btn-blue" style="flex:1" onclick="document.getElementById('wubiFileInput').click()">导入完整码表(.txt)</button>
+        <input type="file" id="wubiFileInput" accept=".txt,.csv,.tsv" style="display:none" onchange="importWubiFile(this.files[0])">
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-clear" onclick="closeModal('wubiModal')">关闭</button>
       </div>
     </div>
   </div>
 
-  <!-- 导入备份弹窗 -->
-  <div class="modal-mask" id="importModal">
+  <!-- API 设置弹窗 -->
+  <div class="mask" id="apiModal">
     <div class="modal">
-      <h3>导入目录备份</h3>
-      <label for="importText">粘贴之前导出的 JSON 备份文本（将覆盖当前目录）</label>
-      <textarea id="importText" placeholder='{"id":"root",...}'></textarea>
-      <div class="modal-btns">
-        <button class="btn btn-ghost" onclick="closeModal('importModal')">取消</button>
-        <button class="btn btn-primary" onclick="confirmImport()">确认导入</button>
+      <h3>DeepSeek API 设置</h3>
+      <label>DeepSeek API Key (sk-...)</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-...">
+      <label>病历生成系统提示词</label>
+      <textarea id="sysPromptInput" rows="4"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-clear" onclick="closeModal('apiModal')">取消</button>
+        <button class="btn-send" style="background:#007aff;" onclick="saveApiCfg()">保存</button>
       </div>
     </div>
   </div>
-
-  <!-- AI 与语音转文字 API 配置弹窗 -->
-  <div class="modal-mask" id="aiConfigModal">
-    <div class="modal">
-      <h3>API 设置（仅保存在本机）</h3>
-
-      <label for="aiBaseUrl">1. DeepSeek 文本接口地址</label>
-      <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/chat/completions">
-      <label for="aiModel">DeepSeek 模型名称</label>
-      <input type="text" id="aiModel" placeholder="deepseek-chat">
-      <label for="aiKey">DeepSeek API Key</label>
-      <input type="password" id="aiKey" placeholder="sk-...">
-
-      <h4>2. 语音转文字 (ASR) 设置（录音功能必填）</h4>
-      <label for="asrUrl">转写接口地址</label>
-      <input type="text" id="asrUrl" placeholder="https://api.siliconflow.cn/v1/audio/transcriptions">
-      <label for="asrModel">转写模型</label>
-      <input type="text" id="asrModel" placeholder="FunAudioLLM/SenseVoiceSmall">
-      <div class="modal-hint">推荐硅基流动 (cloud.siliconflow.cn) 的 SenseVoiceSmall，完全免费</div>
-      <label for="asrKey">转写 API Key（若 DeepSeek 也用硅基流动可留空复用）</label>
-      <input type="password" id="asrKey" placeholder="sk-...">
-
-      <div class="modal-btns">
-        <button class="btn btn-ghost" onclick="closeModal('aiConfigModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveAiConfig()">保存配置</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
 
 <script>
-const SERVICE_UUID  = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
-const CHAR_UUID     = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
-const STORAGE_KEY   = 'emr_tree_v3';
-const AI_CONFIG_KEY = 'emr_ai_config_v1';
-
+const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
 let bleChar = null;
-let isManaging = false;
-let currentPath = ['root'];
-let editingFolderId = null;
-let editingTplId = null;
-let toastTimer = null;
-let selectedAiType = '现病史';
 
-// 录音相关状态
-let mediaRecorder = null;
-let audioChunks = [];
-let recStream = null;
-let recTimer = null;
-let recSeconds = 0;
+// 内置高频医疗及通用86五笔字库
+const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:左右:多qqu:少itr:轻lcag:重tgjf:急qvn:缓xefc:稳tqvn:波ihcy:动fc:升taf:降btah:增fuj:减ui:偏wtna:低wqay:略ltkg:微tmgt:明显:未见:见mqb:及ey:与gngd:或akgd:伴ufh:呈kgg:现gmqn:为yly:因ldi:故tdty:拟xrn:行tfh:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:随bvep:诊ykw:复tjt:查sfg:嘱knty:患kkn:者ftjf:知tdk:情nge:同mgkd:意ujn:签twg:字pbf:日jjjj:月eeee:时jf:分wv:秒ittt:度yaci:毫ypem:米oy:厘dffd:升taf:克dq:千tfk:毫ypem:微tmgt:升taf:压dfi:搏rgef:次uqw:率yxif:饱qnqy:和tkg:度yaci:温ijl:体wsg:重tgjf:身tmd:高ymkf:营养:发ntu:育ycef:正常:步hiar:态dyi:推rwy:入ty:病ugmi:房ynv:卧hnhy:位wug:自thd:主ygd:被pu:动fc:强xkjy:迫rrp:表geg:情nge:痛uce:苦adff:焦虑:紧jcxi:张xtay:皮hci:肤emo:黏otni:膜eegj:色qcb:泽icfh:温ijl:度yaci:湿ijo:度yaci:弹xgy:性ntg:水iiii:肿ekhh:皮hci:疹uyw:出bm:血tld:点hkou:瘀ugwt:斑gygy:浅iigt:表geg:淋iss:巴cnhn:结xfk:头udi:颅pdmy:大d:小ihty:畸dsak:形gaeh:压dfi:痛uce:眼hhh:睑hewg:水iiii:肿ekhh:结xfk:膜eegj:苍awb:白rrrr:黄amwu:染ivs:巩amy:膜eegj:瞳hujf:孔bnn:等tfu:大d:等tfu:圆lkmi:对cf:光iqb:反rci:射tmdy:灵vou:敏txgt:迟fpny:钝qgb:消iieg:失rwi:耳bghg:廓ybbh:外qh:耳bghg:道uthp:分wv:泌intt:物trqr:乳ennn:突pwdu:压dfi:痛uce:听krh:力ltn:鼻thlj:外形:通cepk:畅jhnh:分泌:鼻thlj:窦pwfd:压dfi:痛uce:口kkkk:唇dfek:红xag:润ig:发ntu:绀xaf:苍awb:白rrrr:口kkkk:腔ppwa:黏otni:膜eegj:溃ikh:疡uagd:牙ahte:龈hve:出bm:血tld:舌tgd:质rfmi:红xag:苔ackf:薄aigf:白rrrr:黄amwu:腻emaf:咽kld:部ukbh:充ycq:血tld:扁ynma:桃siqn:体wsg:肿ekhh:大d:脓eey:性ntg:分wv:泌intt:物trqr:颈ca:部ukbh:对cf:称tqi:颈ca:静geqh:脉eyn:怒vcnu:张xtay:肝efh:颈ca:静geqh:脉eyn:回lkd:流iycq:征tghg:气rnb:管tpnn:居ndd:中khk:甲lhnh:状uqdy:腺eriy:肿ekhh:大d:胸eqqb:廓ybbh:对cf:称tqi:桶smy:状uqdy:胸eqqb:扁ynma:平guh:胸eqqb:鸡cqyg:胸eqqb:漏iyf:斗ufk:胸eqqb:肋eln:间ujd:隙bji:增fuj:宽paq:乳ennn:房ynv:对cf:称tqi:压dfi:痛uce:包qnv:块fnw:呼吸:运fci:动fc:两gmww:侧wmj:对cf:称tqi:语ykg:颤fjm:增强:减弱:叩kbh:诊ykw:清ige:音ujf:浊ijy:音ujf:实pud:音ujf:鼓fkuc:音ujf:过fpi:清ige:音ujf:肺egmh:下ghi:界lwj:移tqqu:动fc:度yaci:呼吸:音ujf:粗oeg:糙otfk:干fgh:啰klq:音ujf:湿ijo:啰klq:音ujf:胸eqqb:膜eegj:摩yssr:擦rpw:音ujf:心nyny:前uej:区aqi:隆btgg:起fhny:心nyny:尖iud:搏rgef:动fc:弥xqi:散aet:负mty:性ntg:震fde:颤fjm:心nyny:界lwj:扩ryt:大d:心nyny:率yxif:心nyny:律tvfh:齐yj:不i:齐yj:早jh:搏rgef:心nyny:音ujf:有e:力ltn:低wqay:钝qgb:分裂:杂vs:音ujf:收缩:期adwe:舒wfcu:张xtay:期adwe:吹ktwy:风mqi:样sud:隆btgg:隆btgg:样sud:叹kcy:气rnb:样sud:奔dfaj:马cnng:律tvfh:心nyny:包qnv:摩yssr:擦rpw:音ujf:周围:血tld:管tpnn:征tghg:毛tfn:细xlg:血tld:管tpnn:搏rgef:动fc:征tghg:水iiii:冲ukh:脉eyn:枪wcwn:击fmk:音ujf:腹etgt:部ukbh:外qh:形gaeh:平guh:坦fjg:膨efce:隆btgg:舟tei:状uqdy:腹etgt:壁nkuf:静geqh:脉eyn:曲ma:张xtay:胃elg:肠enr:型gajf:蠕jfdj:动fc:波ihcy:腹etgt:式aa:呼吸:腹etgt:软lqw:肌emn:紧jcxi:张xtay:压dfi:痛uce:反rci:跳khqi:痛uce:液iywy:波ihcy:震fde:颤fjm:振rde:水iiii:音ujf:腹部:包qnv:块fnw:肝efh:脏eyf:肋eln:下ghi:未fii:触qejy:及ey:剑wgij:突pwdu:下ghi:质rfmi:地fb:柔cbt:软lqw:中khk:等tfu:硬dgjq:表geg:面dmd:光iqb:滑iig:结xfk:节abj:压dfi:痛uce:胆eqgd:囊egke:未fii:触qejy:及ey:墨lfou:菲adjd:征tghg:脾ertf:脏eyf:肋eln:下ghi:未fii:触qejy:及ey:肾jc:脏eyf:双cc:肾jc:区aqi:无fqv:叩kbh:击fmk:痛uce:输lweg:尿nii:管tpnn:压dfi:痛uce:点hkou:膀eypy:胱eivq:区aqi:无fqv:隆btgg:起fhny:压dfi:痛uce:移动:性ntg:浊ijy:音ujf:肠enr:鸣kqyg:音ujf:正常:活跃:亢ymb:进fjp:减弱:消iieg:失rwi:气rnb:过fpi:水iiii:声fnnr:肛eyf:门uy:外qh:生tgd:殖gqgf:器kkdk:脊iwef:柱sygg:四lhng:肢efc:生理:弯yo:曲ma:侧wmj:弯yo:后rgkd:凸hgm:畸dsak:形gaeh:压dfi:痛uce:叩kbh:击fmk:痛uce:活itd:动fc:度yaci:四lhng:肢efc:关ug:节abj:红xag:肿ekhh:热rvy:痛uce:畸dsak:形gaeh:活itd:动fc:障bujj:碍bdgh:杵swtf:状uqdy:指rjg:趾khg:双cc:下ghi:肢efc:水iiii:肿ekhh:神经:系统:肌emn:力ltn:级xey:肌emn:张xtay:力ltn:浅iigt:感dgkn:觉ipmq:痛uce:觉ipmq:温ijl:度yaci:觉ipmq:触qejy:觉ipmq:深ipws:感dgkn:觉ipmq:位wug:置lfhf:觉ipmq:震fde:动fc:觉ipmq:角qej:膜eegj:反rci:射tmdy:腹etgt:壁nkuf:反rci:射tmdy:提rjgh:睾tffj:反rci:射tmdy:肱ecxy:二fgg:头udi:肌emn:反rci:射tmdy:肱ecxy:三dggg:头udi:肌emn:反rci:射tmdy:桡rsaq:骨mef:膜eegj:反rci:射tmdy:膝eswi:腱evfp:反rci:射tmdy:跟khve:腱evfp:反rci:射tmdy:病理:反rci:射tmdy:脑emhb:膜eegj:刺gmij:激rir:征tghg:颈ca:项admy:强xkjy:直fhh:克dq:氏qav:征tghg:布dmh:氏qav:征tghg:专fny:科tuf:检swg:查sfg:辅lgey:助egl:检swg:查sfg:血tld:常ipkh:规fwmq:尿nii:常ipkh:规fwmq:粪oyaw:常ipkh:规fwmq:生tgd:化wxn:全wg:套duy:肝efh:功aln:肾jc:功aln:电jnv:解qev:质rfmi:血tld:糖oyvk:血tld:脂exjg:凝uxth:血tld:功能:心nyny:电jnv:图ltui:超fhv:声fnnr:心nyny:动fc:图ltui:胸eqqb:部ukbh:平guh:片thgn:肺egmh:部ukbh:磁uguy:共awy:振rde:扫rvg:描ranl:核sryn:磁uguy:超fhv:声fnnr:检swg:查sfg:内mw:镜quqy:检swg:查sfg:病ugmi:理gjfg:活itd:检swg:初puh:步hiar:诊ykw:断ztrh:鉴qthg:别kbj:诊ykw:断ztrh:诊ykw:疗ybp:计yf:划jh:一g:级xey:护ryn:理gjfg:二fgg:级xey:护ryn:理gjfg:三dggg:级xey:护ryn:理gjfg:病ugmi:危qdb:病ugmi:重tgjf:陪ukg:护ryn:普uoj:食wyve:半ufk:流iycq:食wyve:流iycq:食wyve:禁ssfi:食wyve:水iiii:低wqay:盐fhld:低wqay:脂exjg:糖oyvk:尿nii:病ugmi:饮qnqw:食wyve:测imj:血tld:压dfi:测imj:血tld:糖oyvk:记yn:出bm:入ty:量jgjf:吸keyn:氧rnv:心nyny:电jnv:监jty:护ryn:静geqh:脉eyn:输lweg:液iywy:抗rym:感dgkn:染ivs:营apkk:养uyj:支fc:持rffy:对cf:症ughd:治ick:疗ybp:完pqb:善uduk:相sh:关ug:检swg:查sfg:请yge:相sh:关ug:科tuf:室pgcf:会wf:诊ykw:必nte:要svf:时jf:手rtg:术syi:治ick:疗ybp:向tmd:患kkn:者ftjf:及ey:家pge:属nty:交uq:代was:病ugmi:情nge:病ugmi:危qdb:重tgjf:通知:书nnhy:签twg:字pbf:为yly:盼hvb";
 
-function uid() { return 'id_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+const wubiDict = new Map();
+const STORAGE_TREE = 'emr_tree_v2';
+const STORAGE_WUBI_CUSTOM = 'emr_wubi_custom_v1';
+const STORAGE_WUBI_IMPORT = 'emr_wubi_import_v1';
+const STORAGE_API = 'emr_api_v1';
 
-const defaultTree = {
-  id: 'root', name: '全部目录',
-  folders: [
-    {
-      id: 'f_daily', name: '日常病程',
-      folders: [
-        {
-          id: 'f_exam', name: '体格检查', folders: [],
-          templates: [
-            { id: 't_2', name: '全身常规查体', text: '神志清，精神可，呼吸平稳。双肺呼吸音清，未闻及干湿性啰音。心率齐，各瓣膜听诊区未闻及病理性杂音。腹软，无压痛及反跳痛，双下肢无水肿。' },
-            { id: 't_3', name: '一般阴性体征', text: '无畏寒发热，无胸闷胸痛，无恶心呕吐，无腹痛腹泻，饮食睡眠可，二便正常。' }
-          ]
-        },
-        {
-          id: 'f_comm', name: '医患沟通', folders: [],
-          templates: [
-            { id: 't_4', name: '病情知情沟通', text: '已向患者及家属详细告知目前病情、进一步诊疗方案及相关风险，患者及家属表示充分理解并配合治疗。' }
-          ]
-        }
-      ],
-      templates: []
-    },
-    {
-      id: 'f_out', name: '出院相关', folders: [],
-      templates: [
-        { id: 't_5', name: '常规出院医嘱', text: '1. 注意休息，清淡饮食，避免劳累受凉；2. 遵医嘱按时规律服药，勿自行停药或增减剂量；3. 1周后门诊复查，如有不适随时就诊。' }
-      ]
+function buildWubiDict() {
+  wubiDict.clear();
+  // 1. 加载内置高频词库
+  BASE_WUBI_RAW.split(':').forEach(item => {
+    if (!item) return;
+    const ch = item[0];
+    const code = item.slice(1);
+    if (ch && code) wubiDict.set(ch, code);
+  });
+  // 2. 加载导入的完整码表
+  try {
+    const imp = JSON.parse(localStorage.getItem(STORAGE_WUBI_IMPORT) || 'null');
+    if (imp && typeof imp === 'object') {
+      for (const [k, v] of Object.entries(imp)) wubiDict.set(k, v);
     }
-  ],
-  templates: []
+  } catch (e) {}
+  // 3. 加载用户自定义覆盖词条
+  const custom = localStorage.getItem(STORAGE_WUBI_CUSTOM) || '';
+  custom.split(/\r?\n/).forEach(line => {
+    const m = line.trim().match(/^([\u4e00-\u9fa5])\s*[=:\s]\s*([a-yA-Y]{1,4})$/);
+    if (m) wubiDict.set(m[1], m[2].toLowerCase());
+  });
+  document.getElementById('dictCount').textContent = wubiDict.size;
+}
+
+// 中文标点转中文输入法下的对应英文键位
+const CN_PUNCT_MAP = {
+  '，': ',', '。': '.', '；': ';', '：': ':', '？': '?', '！': '!',
+  '（': '(', '）': ')', '、': '\\', '“': '"', '”': '"', '‘': "'", '’': "'"
 };
 
-let tree = loadTree();
+// 将文本编码为 ESP32-S3 协议字节流
+function encodeForWubi(str) {
+  const bytes = [];
+  const missing = new Set();
+  const pushStr = (s) => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
 
-function loadTree() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.id === 'root') return parsed; }
-  } catch (e) {}
-  return JSON.parse(JSON.stringify(defaultTree));
-}
-
-function saveTree() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tree)); render(); }
-
-function resolvePath() {
-  let node = tree; const crumbs = [tree];
-  for (let i = 1; i < currentPath.length; i++) {
-    const next = (node.folders || []).find(f => f.id === currentPath[i]);
-    if (!next) { currentPath = currentPath.slice(0, i); break; }
-    node = next; crumbs.push(node);
-  }
-  return { node, crumbs };
-}
-
-function countStats(folder) {
-  let fCount = (folder.folders || []).length, tCount = (folder.templates || []).length;
-  for (const sub of (folder.folders || [])) { const s = countStats(sub); fCount += s.fCount; tCount += s.tCount; }
-  return { fCount, tCount };
-}
-
-const gbkMap = new Map();
-(function initGBK() {
-  const dec = new TextDecoder('gbk'), buf = new Uint8Array(2);
-  for (let b1 = 0x81; b1 <= 0xFE; b1++) {
-    for (let b2 = 0x40; b2 <= 0xFE; b2++) {
-      if (b2 === 0x7F) continue;
-      buf[0] = b1; buf[1] = b2;
-      const ch = dec.decode(buf);
-      if (ch && ch !== '\uFFFD' && !gbkMap.has(ch)) gbkMap.set(ch, [b1, b2]);
-    }
-  }
-})();
-
-function render() {
-  const kw = document.getElementById('searchInput').value.trim().toLowerCase();
-  const bcEl = document.getElementById('breadcrumb');
-  const toolbarEl = document.getElementById('manageToolbar');
-  const backupEl = document.getElementById('backupBar');
-  const contentEl = document.getElementById('contentArea');
-
-  if (kw) {
-    bcEl.style.display = 'none'; toolbarEl.classList.remove('show'); backupEl.classList.remove('show');
-    renderSearchResults(kw, contentEl); return;
-  }
-
-  bcEl.style.display = 'flex';
-  toolbarEl.classList.toggle('show', isManaging);
-  backupEl.classList.toggle('show', isManaging);
-
-  const { node, crumbs } = resolvePath();
-  bcEl.innerHTML = '';
-  crumbs.forEach((c, idx) => {
-    if (idx > 0) { const sep = document.createElement('span'); sep.className = 'crumb-sep'; sep.textContent = '›'; bcEl.appendChild(sep); }
-    const item = document.createElement('span');
-    item.className = 'crumb' + (idx === crumbs.length - 1 ? ' current' : '');
-    item.textContent = c.name;
-    if (idx < crumbs.length - 1) item.onclick = () => { currentPath = currentPath.slice(0, idx + 1); render(); };
-    bcEl.appendChild(item);
-  });
-  bcEl.scrollLeft = bcEl.scrollWidth;
-
-  contentEl.innerHTML = '';
-  const folders = node.folders || [], templates = node.templates || [];
-  if (folders.length === 0 && templates.length === 0) {
-    contentEl.innerHTML = `<div class="empty-box">${isManaging ? '当前目录为空，点击上方按钮新建下级目录或模板' : '当前目录暂无内容'}</div>`;
-    return;
-  }
-
-  if (folders.length > 0) {
-    const lbl = document.createElement('div'); lbl.className = 'group-label'; lbl.textContent = '目录分类';
-    contentEl.appendChild(lbl);
-    const card = document.createElement('div'); card.className = 'card folder-list';
-    folders.forEach(f => {
-      const stats = countStats(f);
-      const row = document.createElement('div'); row.className = 'folder-item';
-      const icon = document.createElement('div'); icon.className = 'folder-icon';
-      icon.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
-      const meta = document.createElement('div'); meta.className = 'folder-meta';
-      const subText = [];
-      if (stats.fCount > 0) subText.push(`${stats.fCount} 个子目录`);
-      subText.push(`${stats.tCount} 条模板`);
-      meta.innerHTML = `<div class="folder-name"></div><div class="folder-sub">${subText.join(' · ')}</div>`;
-      meta.querySelector('.folder-name').textContent = f.name;
-      row.append(icon, meta);
-
-      if (isManaging) {
-        const ops = document.createElement('div'); ops.className = 'item-ops';
-        const renBtn = document.createElement('button'); renBtn.className = 'op-btn btn-soft'; renBtn.textContent = '改名';
-        renBtn.onclick = (e) => { e.stopPropagation(); openFolderModal(f.id); };
-        const delBtn = document.createElement('button'); delBtn.className = 'op-btn btn-danger-soft'; delBtn.textContent = '删除';
-        delBtn.onclick = (e) => { e.stopPropagation(); deleteFolder(f.id); };
-        ops.append(renBtn, delBtn); row.appendChild(ops);
+  let i = 0;
+  while (i < str.length) {
+    const ch = str[i];
+    if (ch === '\r') { i++; continue; }
+    if (ch === '\n' || ch === '\t') {
+      bytes.push(ch.charCodeAt(0));
+      i++;
+    } else if (/[\u4e00-\u9fa5]/.test(ch)) {
+      const code = wubiDict.get(ch);
+      if (code) {
+        pushStr(code);
+        // 86五笔：不足4码需按空格上屏，4码自动上屏无需空格
+        if (code.length < 4) bytes.push(0x20);
       } else {
-        const chev = document.createElement('div'); chev.className = 'chevron';
-        chev.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
-        row.appendChild(chev);
+        missing.add(ch);
       }
-      row.onclick = () => { currentPath.push(f.id); render(); };
-      card.appendChild(row);
-    });
-    contentEl.appendChild(card);
-  }
-
-  if (templates.length > 0) {
-    const lbl = document.createElement('div'); lbl.className = 'group-label';
-    lbl.textContent = isManaging ? '当前目录模板' : '快捷模板（点击发送）';
-    contentEl.appendChild(lbl);
-    const list = document.createElement('div'); list.className = 'tpl-list';
-    templates.forEach(t => list.appendChild(createTplElement(t, null)));
-    contentEl.appendChild(list);
-  }
-}
-
-function createTplElement(t, pathLabel) {
-  const item = document.createElement('div'); item.className = 'tpl-item';
-  const body = document.createElement('div'); body.className = 'tpl-body';
-  const titleRow = document.createElement('div'); titleRow.className = 'tpl-title-row';
-  const nameEl = document.createElement('span'); nameEl.className = 'tpl-name'; nameEl.textContent = t.name;
-  titleRow.appendChild(nameEl);
-  if (pathLabel) { const tag = document.createElement('span'); tag.className = 'tpl-path-tag'; tag.textContent = pathLabel; titleRow.appendChild(tag); }
-  const prev = document.createElement('div'); prev.className = 'tpl-preview'; prev.textContent = t.text;
-  body.append(titleRow, prev); item.appendChild(body);
-
-  if (isManaging && !pathLabel) {
-    const ops = document.createElement('div'); ops.className = 'item-ops';
-    const editBtn = document.createElement('button'); editBtn.className = 'op-btn btn-soft'; editBtn.textContent = '编辑';
-    editBtn.onclick = (e) => { e.stopPropagation(); openTplModal(t.id); };
-    const delBtn = document.createElement('button'); delBtn.className = 'op-btn btn-danger-soft'; delBtn.textContent = '删除';
-    delBtn.onclick = (e) => { e.stopPropagation(); deleteTpl(t.id); };
-    ops.append(editBtn, delBtn); item.appendChild(ops);
-  } else {
-    const sendIcon = document.createElement('div'); sendIcon.className = 'tpl-send-icon';
-    sendIcon.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
-    item.appendChild(sendIcon);
-    item.onclick = () => sendRaw(t.text);
-  }
-  return item;
-}
-
-function renderSearchResults(kw, container) {
-  const results = [];
-  function walk(node, pathNames) {
-    for (const t of (node.templates || [])) {
-      if (t.name.toLowerCase().includes(kw) || t.text.toLowerCase().includes(kw))
-        results.push({ tpl: t, pathLabel: pathNames.length ? pathNames.join(' / ') : '根目录' });
+      i++;
+    } else if (CN_PUNCT_MAP[ch]) {
+      pushStr(CN_PUNCT_MAP[ch]);
+      i++;
+    } else if (/[0-9./+-]/.test(ch)) {
+      // 数字与常见体征符号走小键盘通道(0x01前缀)，避开中文输入法拦截
+      bytes.push(0x01, ch.charCodeAt(0));
+      i++;
+    } else if (/[a-zA-Z]/.test(ch)) {
+      // 连续英文字母（如 BP, mmHg, CT）：输入完后按 Enter 在中文输入法下直接上屏英文
+      let eng = '';
+      while (i < str.length && /[a-zA-Z]/.test(str[i])) {
+        eng += str[i];
+        i++;
+      }
+      pushStr(eng);
+      bytes.push(0x0A); // Enter 直接上屏英文串
+    } else if (ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) <= 0x7E) {
+      bytes.push(ch.charCodeAt(0));
+      i++;
+    } else {
+      i++;
     }
-    for (const f of (node.folders || [])) walk(f, pathNames.concat(f.name));
   }
-  walk(tree, []);
-  container.innerHTML = '';
-  if (results.length === 0) { container.innerHTML = '<div class="empty-box">未找到匹配的模板</div>'; return; }
-  const lbl = document.createElement('div'); lbl.className = 'group-label'; lbl.textContent = `搜索结果 (${results.length})`;
-  container.appendChild(lbl);
-  const list = document.createElement('div'); list.className = 'tpl-list';
-  results.forEach(r => list.appendChild(createTplElement(r.tpl, r.pathLabel)));
-  container.appendChild(list);
+  return { payload: new Uint8Array(bytes), missing: Array.from(missing) };
 }
 
-function onSearchInput() { document.getElementById('searchClear').style.display = document.getElementById('searchInput').value ? 'flex' : 'none'; render(); }
-function clearSearch() { document.getElementById('searchInput').value = ''; onSearchInput(); }
-function toggleManage() {
-  isManaging = !isManaging;
-  const btn = document.getElementById('manageBtn');
-  btn.textContent = isManaging ? '完成' : '管理';
-  btn.classList.toggle('active', isManaging);
-  render();
-}
-
-function openFolderModal(folderId) {
-  editingFolderId = folderId;
-  const { node } = resolvePath();
-  const title = document.getElementById('folderModalTitle'), input = document.getElementById('folderNameInput');
-  if (folderId) { const f = node.folders.find(x => x.id === folderId); title.textContent = '重命名目录'; input.value = f ? f.name : ''; }
-  else { title.textContent = `在“${node.name}”下新建目录`; input.value = ''; }
-  document.getElementById('folderModal').classList.add('show');
-  setTimeout(() => input.focus(), 60);
-}
-
-function saveFolder() {
-  const name = document.getElementById('folderNameInput').value.trim();
-  if (!name) return showToast('请输入目录名称');
-  const { node } = resolvePath();
-  if (editingFolderId) { const f = node.folders.find(x => x.id === editingFolderId); if (f) f.name = name; }
-  else { node.folders.push({ id: uid(), name, folders: [], templates: [] }); }
-  saveTree(); closeModal('folderModal'); showToast(editingFolderId ? '已重命名' : '目录已创建');
-}
-
-function deleteFolder(folderId) {
-  const { node } = resolvePath();
-  const f = node.folders.find(x => x.id === folderId);
-  if (!f) return;
-  if (confirm(`确定删除目录“${f.name}”及其下所有子目录和模板吗？`)) {
-    node.folders = node.folders.filter(x => x.id !== folderId);
-    saveTree(); showToast('已删除目录');
+function encodeForAscii(str) {
+  const bytes = [];
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    if (c === 10 || c === 9 || (c >= 32 && c <= 126)) bytes.push(c);
   }
+  return { payload: new Uint8Array(bytes), missing: [] };
 }
-
-function openTplModal(tplId) {
-  editingTplId = tplId;
-  const { node } = resolvePath();
-  const title = document.getElementById('tplModalTitle'), nIn = document.getElementById('tplNameInput'), tIn = document.getElementById('tplTextInput');
-  if (tplId) { const t = node.templates.find(x => x.id === tplId); title.textContent = '编辑模板'; nIn.value = t ? t.name : ''; tIn.value = t ? t.text : ''; }
-  else { title.textContent = `在“${node.name}”下新建模板`; nIn.value = ''; tIn.value = ''; }
-  document.getElementById('tplModal').classList.add('show');
-  setTimeout(() => nIn.focus(), 60);
-}
-
-function saveTpl() {
-  const name = document.getElementById('tplNameInput').value.trim(), text = document.getElementById('tplTextInput').value.trim();
-  if (!name || !text) return showToast('请填写模板名称和内容');
-  const { node } = resolvePath();
-  if (editingTplId) { const t = node.templates.find(x => x.id === editingTplId); if (t) { t.name = name; t.text = text; } }
-  else { node.templates.push({ id: uid(), name, text }); }
-  saveTree(); closeModal('tplModal'); showToast(editingTplId ? '模板已更新' : '模板已添加');
-}
-
-function deleteTpl(tplId) {
-  const { node } = resolvePath();
-  const t = node.templates.find(x => x.id === tplId);
-  if (!t) return;
-  if (confirm(`确定删除模板“${t.name}”吗？`)) { node.templates = node.templates.filter(x => x.id !== tplId); saveTree(); showToast('已删除模板'); }
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-
-function exportBackup() {
-  const json = JSON.stringify(tree);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(json).then(() => showToast('备份已复制到剪贴板')).catch(() => prompt('请手动复制备份：', json));
-  } else { prompt('请手动复制备份：', json); }
-}
-
-function openImportModal() { document.getElementById('importText').value = ''; document.getElementById('importModal').classList.add('show'); }
-function confirmImport() {
-  try {
-    const parsed = JSON.parse(document.getElementById('importText').value.trim());
-    if (!parsed || parsed.id !== 'root' || !Array.isArray(parsed.folders)) throw new Error();
-    tree = parsed; currentPath = ['root']; saveTree(); closeModal('importModal'); showToast('备份导入成功');
-  } catch (e) { showToast('导入失败：JSON 格式有误'); }
-}
-
-// ====== API 配置 ======
-function getAiConfig() {
-  try {
-    const raw = localStorage.getItem(AI_CONFIG_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return {
-    baseUrl: 'https://api.deepseek.com/chat/completions',
-    model: 'deepseek-chat',
-    apiKey: '',
-    asrUrl: 'https://api.siliconflow.cn/v1/audio/transcriptions',
-    asrModel: 'FunAudioLLM/SenseVoiceSmall',
-    asrKey: ''
-  };
-}
-
-function openAiConfig() {
-  const cfg = getAiConfig();
-  document.getElementById('aiBaseUrl').value = cfg.baseUrl || 'https://api.deepseek.com/chat/completions';
-  document.getElementById('aiModel').value = cfg.model || 'deepseek-chat';
-  document.getElementById('aiKey').value = cfg.apiKey || '';
-  document.getElementById('asrUrl').value = cfg.asrUrl || 'https://api.siliconflow.cn/v1/audio/transcriptions';
-  document.getElementById('asrModel').value = cfg.asrModel || 'FunAudioLLM/SenseVoiceSmall';
-  document.getElementById('asrKey').value = cfg.asrKey || '';
-  document.getElementById('aiConfigModal').classList.add('show');
-}
-
-function saveAiConfig() {
-  const cfg = {
-    baseUrl: document.getElementById('aiBaseUrl').value.trim(),
-    model: document.getElementById('aiModel').value.trim(),
-    apiKey: document.getElementById('aiKey').value.trim(),
-    asrUrl: document.getElementById('asrUrl').value.trim(),
-    asrModel: document.getElementById('asrModel').value.trim(),
-    asrKey: document.getElementById('asrKey').value.trim()
-  };
-  localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg));
-  closeModal('aiConfigModal');
-  showToast('API 配置已保存');
-}
-
-function selectAiType(el) {
-  document.querySelectorAll('.ai-type-chip').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
-  selectedAiType = el.dataset.type;
-}
-
-// ====== 现场录音与本地录音转写 ======
-async function toggleRecording() {
-  const btn = document.getElementById('recBtn');
-  const txt = document.getElementById('recText');
-
-  if (mediaRecorder && mediaRecorder.state === 'recording') {
-    mediaRecorder.stop();
-    clearInterval(recTimer);
-    btn.classList.remove('recording');
-    txt.textContent = '现场录音';
-    return;
-  }
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    return showToast('当前浏览器不支持网页录音，请使用“导入本地录音”');
-  }
-
-  try {
-    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mimeType = MediaRecorder.isTypeSupported('audio/mp4')
-      ? 'audio/mp4'
-      : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
-    mediaRecorder = mimeType ? new MediaRecorder(recStream, { mimeType }) : new MediaRecorder(recStream);
-    audioChunks = [];
-
-    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-    mediaRecorder.onstop = async () => {
-      recStream.getTracks().forEach(t => t.stop());
-      const ext = (mediaRecorder.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
-      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
-      await transcribeAndGenerate(blob, `record.${ext}`);
-    };
-
-    mediaRecorder.start();
-    recSeconds = 0;
-    btn.classList.add('recording');
-    txt.textContent = '停止录音 00:00';
-    recTimer = setInterval(() => {
-      recSeconds++;
-      const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
-      const s = String(recSeconds % 60).padStart(2, '0');
-      txt.textContent = `停止录音 ${m}:${s}`;
-    }, 1000);
-  } catch (e) {
-    showToast('无法调用麦克风，请检查浏览器权限或改用“导入本地录音”');
-  }
-}
-
-async function handleAudioFile(input) {
-  const file = input.files && input.files[0];
-  input.value = '';
-  if (!file) return;
-  await transcribeAndGenerate(file, file.name);
-}
-
-async function transcribeAndGenerate(audioBlob, filename) {
-  const cfg = getAiConfig();
-  const asrKey = cfg.asrKey || cfg.apiKey;
-  if (!cfg.asrUrl || !asrKey) {
-    showToast('请先在“API 设置”中填入语音转文字 API Key');
-    openAiConfig();
-    return;
-  }
-
-  const tipEl = document.getElementById('aiStatusTip');
-  const genBtn = document.getElementById('aiGenBtn');
-  genBtn.disabled = true;
-  tipEl.innerHTML = '正在将录音转写为文字，请稍候...';
-  showToast('正在识别录音...');
-
-  try {
-    const fd = new FormData();
-    fd.append('file', audioBlob, filename);
-    fd.append('model', cfg.asrModel || 'FunAudioLLM/SenseVoiceSmall');
-
-    const res = await fetch(cfg.asrUrl, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${asrKey}` },
-      body: fd
-    });
-
-    if (!res.ok) {
-      const err = await res.text();
-      throw new Error(`HTTP ${res.status}: ${err.slice(0, 60)}`);
-    }
-
-    const data = await res.json();
-    const text = (data.text || '').trim();
-    if (!text) throw new Error('未识别到有效语音内容');
-
-    document.getElementById('aiBrief').value = text;
-    tipEl.innerHTML = '转写完成，正在调用 DeepSeek 总结生成病历...';
-    showToast('录音转写成功，开始生成病历');
-
-    // 转写完成后自动调用 DeepSeek 总结归纳
-    await generateMedicalRecord();
-  } catch (e) {
-    showToast('录音转写失败：' + e.message);
-    tipEl.innerHTML = '录音转写失败，请检查 ASR 接口与 Key';
-    genBtn.disabled = false;
-  }
-}
-
-// ====== DeepSeek 病历生成 ======
-async function generateMedicalRecord() {
-  const brief = document.getElementById('aiBrief').value.trim();
-  if (!brief) return showToast('请先录音、导入音频或输入病情');
-
-  const cfg = getAiConfig();
-  if (!cfg.apiKey) {
-    showToast('请先点击“API 设置”填入 DeepSeek API Key');
-    openAiConfig();
-    return;
-  }
-
-  const btn = document.getElementById('aiGenBtn');
-  const tipEl = document.getElementById('aiStatusTip');
-  btn.disabled = true;
-  btn.textContent = '生成中...';
-
-  const systemPrompt = `你是一位严谨的中国临床资深主治医师，精通国家《病历书写基本规范》。
-用户提供的内容可能是医患谈话录音转写文本（含口语、重复或杂音），也可能是病情简述。请从中精准提取有效临床信息，撰写规范的【${selectedAiType}】。
-必须严格遵守以下医学严谨性原则：
-1. 严禁编造或虚构任何未提及的体征、生命体征数值、检验检查结果或诊疗经过；如常规必要信息缺失，请用“[待补]”标出。
-2. 自动过滤闲聊与口语废话，将口语化描述准确转化为标准医学专业术语，逻辑清晰、时间线明确、用词客观简洁。
-3. 仅输出可直接粘贴进电子病历系统的纯文本内容，绝对不要使用任何 Markdown 格式符号（如 **、#、- 等），也不要输出开场白或解释说明。`;
-
-  try {
-    const res = await fetch(cfg.baseUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cfg.apiKey}`
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0.3,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: brief }
-        ]
-      })
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`HTTP ${res.status}: ${errText.slice(0, 60)}`);
-    }
-
-    const data = await res.json();
-    const content = data.choices?.[0]?.message?.content?.trim();
-    if (!content) throw new Error('接口未返回有效文本');
-
-    document.getElementById('txt').value = content;
-    updateCount();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    showToast('病历已生成，请核对后发送到电脑');
-    tipEl.innerHTML = '生成完成 · 已自动填入顶部发送框';
-  } catch (e) {
-    showToast('生成失败：' + e.message);
-    tipEl.innerHTML = '生成失败，请检查 DeepSeek API 配置';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '生成病历';
-  }
-}
-
-// ====== 输入框与 BLE 逻辑 ======
-function updateCount() { document.getElementById('charCount').textContent = `${document.getElementById('txt').value.length} 字`; }
-function clearTxt() { document.getElementById('txt').value = ''; updateCount(); }
 
 async function connectBLE() {
   try {
-    showToast('正在搜索 EMR-Key...');
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: 'EMR-Key' }], optionalServices: [SERVICE_UUID] });
+    setStatus('正在搜索 EMR-Key...');
+    const dev = await navigator.bluetooth.requestDevice({
+      filters: [{ name: 'EMR-Key' }],
+      optionalServices: [SERVICE_UUID]
+    });
     const server = await dev.gatt.connect();
     const service = await server.getPrimaryService(SERVICE_UUID);
     bleChar = await service.getCharacteristic(CHAR_UUID);
-    const btn = document.getElementById('connBtn');
-    btn.classList.add('ok');
-    document.getElementById('connText').textContent = 'EMR-Key 已连接';
-    showToast('蓝牙连接成功');
-    dev.addEventListener('gattserverdisconnected', () => {
-      bleChar = null; btn.classList.remove('ok'); document.getElementById('connText').textContent = '连接蓝牙'; showToast('蓝牙已断开');
-    });
-  } catch (e) { showToast('连接未完成'); }
-}
-
-function encodeGBK(str) {
-  const out = [];
-  for (const ch of str) {
-    const code = ch.charCodeAt(0);
-    if (code <= 0x7F) out.push(code);
-    else if (gbkMap.has(ch)) { const [b1, b2] = gbkMap.get(ch); out.push(b1, b2); }
+    document.getElementById('connBtn').classList.add('ok');
+    document.getElementById('connBtn').textContent = 'EMR-Key 已连接';
+    setStatus('已连接，请确保电脑光标在病历框且处于五笔输入状态');
+  } catch (e) {
+    setStatus('连接失败：' + (e.message || e));
   }
-  return new Uint8Array(out);
 }
 
-async function sendText() { await sendRaw(document.getElementById('txt').value); }
+async function sendText() {
+  await sendRaw(document.getElementById('txt').value);
+}
+
 async function sendRaw(text) {
-  if (!bleChar) return showToast('请先点击右上角连接蓝牙');
-  if (!text) return showToast('内容为空');
-  const bytes = encodeGBK(text), chunkSize = 80;
-  showToast(`正在发送 (${text.length} 字)...`);
+  if (!bleChar) return alert('请先点击右上角连接蓝牙');
+  if (!text) return;
+  const mode = document.getElementById('sendMode').value;
+  const { payload, missing } = mode === 'wubi' ? encodeForWubi(text) : encodeForAscii(text);
+  const chunkSize = 20;
+  setStatus(`正在发送 (${payload.length} 字节)...`);
   try {
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      await bleChar.writeValue(bytes.slice(i, i + chunkSize));
-      await new Promise(r => setTimeout(r, 25));
+    for (let i = 0; i < payload.length; i += chunkSize) {
+      const chunk = payload.slice(i, i + chunkSize);
+      if (bleChar.writeValueWithoutResponse) {
+        await bleChar.writeValueWithoutResponse(chunk);
+      } else if (bleChar.writeValueWithResponse) {
+        await bleChar.writeValueWithResponse(chunk);
+      } else {
+        await bleChar.writeValue(chunk);
+      }
+      await new Promise(r => setTimeout(r, 22));
     }
-    showToast('已发送至电脑，正在自动输入');
-  } catch (e) { showToast('发送中断，请重连蓝牙'); }
+    if (missing.length > 0) {
+      setStatus(`已发送！注意未收录生僻字(${missing.join('')})，可在底部五笔词库补充`);
+    } else {
+      setStatus('已全部发送至电脑端敲入');
+    }
+  } catch (e) {
+    setStatus('发送失败：' + (e.message || e));
+  }
 }
 
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+function setStatus(msg) { document.getElementById('status').textContent = msg; }
+
+// ================= 三级目录与模板管理 =================
+const defaultTree = [
+  {
+    name: '通用查体',
+    subs: [
+      {
+        name: '入院查体',
+        items: [
+          { name: '常规查体', text: '神志清，精神可，呼吸平稳。双肺呼吸音清，未闻及干湿性啰音。心率齐，各瓣膜听诊区未闻及病理性杂音。腹软，无压痛及反跳痛，双下肢无水肿。' },
+          { name: '阴性体征', text: '无畏寒发热，无胸闷胸痛，无恶心呕吐，无腹痛腹泻，饮食睡眠可，二便正常。' }
+        ]
+      },
+      {
+        name: '医患沟通',
+        items: [
+          { name: '知情沟通', text: '已向患者及家属详细告知目前病情、进一步诊疗方案及相关风险，患者及家属表示充分理解并配合治疗。' }
+        ]
+      }
+    ]
+  }
+];
+
+let tree = loadTree();
+let curCat = 0, curSub = 0, isMgr = false, editIdx = -1;
+
+function loadTree() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_TREE) || 'null');
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+    // 兼容迁移旧版模板
+    const old = JSON.parse(localStorage.getItem('emr_templates_v1') || 'null');
+    if (Array.isArray(old) && old.length > 0) {
+      return [{ name: '常用模板', subs: [{ name: '默认分组', items: old }] }];
+    }
+  } catch (e) {}
+  return defaultTree;
 }
 
-render();
+function saveTree() {
+  localStorage.setItem(STORAGE_TREE, JSON.stringify(tree));
+  renderAll();
+}
+
+function renderAll() {
+  if (curCat >= tree.length) curCat = Math.max(0, tree.length - 1);
+  const subs = tree[curCat]?.subs || [];
+  if (curSub >= subs.length) curSub = Math.max(0, subs.length - 1);
+
+  const renderTabs = (elId, list, activeIdx, onSelect, isSub) => {
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    list.forEach((item, idx) => {
+      const b = document.createElement('button');
+      b.className = (isSub ? 'sub-tab' : 'tab') + (idx === activeIdx ? ' active' : '');
+      b.textContent = item.name;
+      b.onclick = () => onSelect(idx);
+      el.appendChild(b);
+    });
+  };
+
+  renderTabs('catTabs', tree, curCat, i => { curCat = i; curSub = 0; renderAll(); }, false);
+  renderTabs('subTabs', subs, curSub, i => { curSub = i; renderAll(); }, true);
+
+  const grid = document.getElementById('tplGrid');
+  grid.innerHTML = '';
+  (subs[curSub]?.items || []).forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'btn-tpl';
+    b.textContent = t.name;
+    b.onclick = () => sendRaw(t.text);
+    grid.appendChild(b);
+  });
+
+  // 管理视图渲染
+  renderTabs('mgrCatTabs', tree, curCat, i => { curCat = i; curSub = 0; renderAll(); }, false);
+  renderTabs('mgrSubTabs', subs, curSub, i => { curSub = i; renderAll(); }, true);
+
+  const mList = document.getElementById('mgrTplList');
+  mList.innerHTML = '';
+  if (tree[curCat]) {
+    const catCtrl = document.createElement('div');
+    catCtrl.className = 'mgr-item';
+    catCtrl.innerHTML = `<span>主目录：<b>${tree[curCat].name}</b></span><div>
+      <button class="btn-xs btn-blue" onclick="renameCat()">改名</button>
+      <button class="btn-xs btn-red" onclick="delCat()">删除</button></div>`;
+    mList.appendChild(catCtrl);
+  }
+  if (subs[curSub]) {
+    const subCtrl = document.createElement('div');
+    subCtrl.className = 'mgr-item';
+    subCtrl.innerHTML = `<span>子目录：<b>${subs[curSub].name}</b></span><div>
+      <button class="btn-xs btn-blue" onclick="renameSub()">改名</button>
+      <button class="btn-xs btn-red" onclick="delSub()">删除</button></div>`;
+    mList.appendChild(subCtrl);
+  }
+  (subs[curSub]?.items || []).forEach((t, idx) => {
+    const row = document.createElement('div');
+    row.className = 'mgr-item';
+    row.innerHTML = `<div style="flex:1;min-width:0;"><b>${t.name}</b><div style="font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.text}</div></div>
+      <div style="flex-shrink:0;"><button class="btn-xs btn-blue" onclick="openTplModal(${idx})">编辑</button>
+      <button class="btn-xs btn-red" onclick="delTpl(${idx})">删除</button></div>`;
+    mList.appendChild(row);
+  });
+}
+
+function toggleMgr() {
+  isMgr = !isMgr;
+  document.getElementById('useView').style.display = isMgr ? 'none' : 'block';
+  document.getElementById('mgrView').classList.toggle('show', isMgr);
+  document.getElementById('mgrToggleBtn').textContent = isMgr ? '完成返回' : '管理目录/模板';
+  renderAll();
+}
+
+function addCat() {
+  const n = prompt('输入新主目录名称（如：骨科查体）');
+  if (n && n.trim()) { tree.push({ name: n.trim(), subs: [{ name: '默认子项', items: [] }] }); curCat = tree.length - 1; curSub = 0; saveTree(); }
+}
+function renameCat() {
+  const n = prompt('修改主目录名称', tree[curCat].name);
+  if (n && n.trim()) { tree[curCat].name = n.trim(); saveTree(); }
+}
+function delCat() {
+  if (tree.length <= 1) return alert('至少保留一个主目录');
+  if (confirm(`删除主目录“${tree[curCat].name}”及其下所有模板？`)) { tree.splice(curCat, 1); saveTree(); }
+}
+function addSub() {
+  const n = prompt('输入新子目录名称（如：术后病程）');
+  if (n && n.trim()) { tree[curCat].subs.push({ name: n.trim(), items: [] }); curSub = tree[curCat].subs.length - 1; saveTree(); }
+}
+function renameSub() {
+  const n = prompt('修改子目录名称', tree[curCat].subs[curSub].name);
+  if (n && n.trim()) { tree[curCat].subs[curSub].name = n.trim(); saveTree(); }
+}
+function delSub() {
+  if (tree[curCat].subs.length <= 1) return alert('至少保留一个子目录');
+  if (confirm(`删除子目录“${tree[curCat].subs[curSub].name}”？`)) { tree[curCat].subs.splice(curSub, 1); saveTree(); }
+}
+function openTplModal(idx) {
+  editIdx = idx;
+  const isNew = idx === -1;
+  document.getElementById('tplModalTitle').textContent = isNew ? '新增模板' : '编辑模板';
+  document.getElementById('mTplName').value = isNew ? '' : tree[curCat].subs[curSub].items[idx].name;
+  document.getElementById('mTplText').value = isNew ? '' : tree[curCat].subs[curSub].items[idx].text;
+  document.getElementById('tplModal').classList.add('show');
+}
+function saveTpl() {
+  const name = document.getElementById('mTplName').value.trim();
+  const text = document.getElementById('mTplText').value.trim();
+  if (!name || !text) return alert('请填写名称和内容');
+  const list = tree[curCat].subs[curSub].items;
+  if (editIdx === -1) list.push({ name, text }); else list[editIdx] = { name, text };
+  saveTree(); closeModal('tplModal');
+}
+function delTpl(idx) {
+  if (confirm('删除该模板？')) { tree[curCat].subs[curSub].items.splice(idx, 1); saveTree(); }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ================= 五笔词库管理 =================
+function openWubiModal() {
+  document.getElementById('customWubiTxt').value = localStorage.getItem(STORAGE_WUBI_CUSTOM) || '';
+  document.getElementById('wubiModal').classList.add('show');
+}
+function saveCustomWubi() {
+  localStorage.setItem(STORAGE_WUBI_CUSTOM, document.getElementById('customWubiTxt').value);
+  buildWubiDict();
+  alert('已保存，当前词库共 ' + wubiDict.size + ' 字');
+}
+function importWubiFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = reader.result.split(/\r?\n/);
+    const mapObj = {};
+    let cnt = 0;
+    lines.forEach(line => {
+      // 兼容 "汉字 编码"、"编码 汉字"、"汉字=编码" 等常见码表格式
+      const parts = line.trim().split(/[\s=,]+/);
+      if (parts.length >= 2) {
+        if (/^[\u4e00-\u9fa5]$/.test(parts[0]) && /^[a-yA-Y]{1,4}$/.test(parts[1])) {
+          mapObj[parts[0]] = parts[1].toLowerCase(); cnt++;
+        } else if (/^[a-yA-Y]{1,4}$/.test(parts[0]) && /^[\u4e00-\u9fa5]$/.test(parts[1])) {
+          if (!mapObj[parts[1]]) { mapObj[parts[1]] = parts[0].toLowerCase(); cnt++; }
+        }
+      }
+    });
+    if (cnt === 0) return alert('未识别到有效单字五笔编码，请确认文件为 UTF-8 编码的文本码表');
+    localStorage.setItem(STORAGE_WUBI_IMPORT, JSON.stringify(mapObj));
+    buildWubiDict();
+    alert(`成功导入 ${cnt} 个汉字编码！当前总词库 ${wubiDict.size} 字`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// ================= DeepSeek ASR 与病历生成 =================
+const DEFAULT_SYS_PROMPT = '你是一名严谨的临床住院医师。请将以下医患对话或口述要点整理为规范、精炼的中文电子病历文本。仅输出纯文本病历，不要使用Markdown星号或井号，缺失信息留空或用正常表述，严禁编造检查数值。';
+
+function openApiModal() {
+  const cfg = JSON.parse(localStorage.getItem(STORAGE_API) || '{}');
+  document.getElementById('apiKeyInput').value = cfg.key || '';
+  document.getElementById('sysPromptInput').value = cfg.prompt || DEFAULT_SYS_PROMPT;
+  document.getElementById('apiModal').classList.add('show');
+}
+function saveApiCfg() {
+  localStorage.setItem(STORAGE_API, JSON.stringify({
+    key: document.getElementById('apiKeyInput').value.trim(),
+    prompt: document.getElementById('sysPromptInput').value.trim() || DEFAULT_SYS_PROMPT
+  }));
+  closeModal('apiModal');
+}
+
+let mediaRec = null, recChunks = [];
+async function toggleRecord() {
+  const btn = document.getElementById('recBtn');
+  if (mediaRec && mediaRec.state === 'recording') {
+    mediaRec.stop();
+    btn.classList.remove('recording');
+    btn.textContent = '现场录音';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      handleAudioFile(new Blob(recChunks, { type: 'audio/mp4' }));
+    };
+    mediaRec.start();
+    btn.classList.add('recording');
+    btn.textContent = '停止录音并转写';
+  } catch (e) {
+    alert('无法直接调用麦克风，请用手机自带“语音备忘录”录音后点右侧“导入本地录音”');
+  }
+}
+
+async function handleAudioFile(file) {
+  if (!file) return;
+  const cfg = JSON.parse(localStorage.getItem(STORAGE_API) || '{}');
+  if (!cfg.key) return alert('请先在底部“DeepSeek API 设置”中填入 API Key');
+  setStatus('正在转码并调用 DeepSeek 语音识别...');
+  try {
+    const arrayBuf = await file.arrayBuffer();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await audioCtx.decodeAudioData(arrayBuf);
+    const targetRate = 16000;
+    const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * targetRate), targetRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    const rendered = await offline.startRendering();
+    const pcm = rendered.getChannelData(0);
+
+    const chunkSamples = 100 * targetRate;
+    let fullText = '';
+    for (let offset = 0; offset < pcm.length; offset += chunkSamples) {
+      const slice = pcm.subarray(offset, Math.min(offset + chunkSamples, pcm.length));
+      const wavBlob = encodeWav(slice, targetRate);
+      const fd = new FormData();
+      fd.append('file', wavBlob, 'audio.wav');
+      const res = await fetch('https://api.deepseek.com/v1/tools/asr', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + cfg.key },
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'ASR 失败');
+      fullText += (data.text || '') + ' ';
+    }
+    document.getElementById('rawNote').value = fullText.trim();
+    setStatus('语音转写完成，点击紫色按钮生成病历');
+  } catch (e) {
+    setStatus('转写失败：' + e.message);
+  }
+}
+
+function encodeWav(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buf);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeStr(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  let idx = 44;
+  for (let i = 0; i < samples.length; i++, idx += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function generateEMR() {
+  const raw = document.getElementById('rawNote').value.trim();
+  if (!raw) return alert('请先录音或输入病情要点');
+  const cfg = JSON.parse(localStorage.getItem(STORAGE_API) || '{}');
+  if (!cfg.key) return alert('请先在底部“DeepSeek API 设置”中填入 API Key');
+  setStatus('DeepSeek 正在生成病历...');
+  try {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: cfg.prompt || DEFAULT_SYS_PROMPT },
+          { role: 'user', content: raw }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || '生成失败');
+    document.getElementById('txt').value = data.choices[0].message.content.trim();
+    setStatus('病历已生成，核对后点橙色按钮发送到电脑');
+  } catch (e) {
+    setStatus('生成失败：' + e.message);
+  }
+}
+
+function backupData() {
+  const dump = JSON.stringify({ tree, customWubi: localStorage.getItem(STORAGE_WUBI_CUSTOM) || '' });
+  navigator.clipboard.writeText(dump).then(() => alert('备份已复制到剪贴板，请粘贴到备忘录保存'));
+}
+
+buildWubiDict();
+renderAll();
 </script>
 </body>
 </html>
