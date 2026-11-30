@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>病历快输助手 (五笔直输版)</title>
+<title>病历快输助手 (多模式全兼容版)</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 14px; background: #f2f3f5; margin: 0; color: #1c1c1e; padding-bottom: 50px; }
@@ -13,13 +13,14 @@
   .pill-conn { background: #007aff; color: #fff; font-size: 13px; padding: 7px 12px; border-radius: 20px; }
   .pill-conn.ok { background: #34c759; }
   .card { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  textarea, input[type="text"], input[type="password"], select { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #d1d1d6; border-radius: 8px; background: #fff; font-family: inherit; }
+  textarea, input[type="text"], input[type="password"], input[type="number"], select { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #d1d1d6; border-radius: 8px; background: #fff; font-family: inherit; }
   #txt { height: 145px; line-height: 1.5; }
   .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
   .btn-send { flex: 2; background: #ff9500; color: #fff; font-size: 16px; padding: 12px; }
   .btn-clear { flex: 1; background: #e5e5ea; color: #333; padding: 12px; }
-  .mode-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: #555; }
-  .mode-row select { width: auto; padding: 5px 8px; font-size: 13px; }
+  .mode-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #555; }
+  .mode-row select { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .mode-tip { font-size: 12px; color: #007aff; background: #eef6ff; padding: 6px 10px; border-radius: 6px; margin-top: 8px; line-height: 1.4; }
   #status { font-size: 13px; color: #666; margin-top: 8px; text-align: center; min-height: 18px; }
 
   /* AI 语音与总结区 */
@@ -51,7 +52,7 @@
   .btn-red { background: #ffeceb; color: #ff3b30; }
 
   /* 底部工具栏 */
-  .footer-bar { display: flex; justify-content: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+  .footer-bar { display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
 
   /* 弹窗 */
   .mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
@@ -70,12 +71,24 @@
   <div class="card">
     <textarea id="txt" placeholder="粘贴病历或点击下方快捷模板发送..."></textarea>
     <div class="mode-row">
-      <span>发送协议：</span>
-      <select id="sendMode">
-        <option value="wubi">86五笔直输 (电脑需切到五笔输入法)</option>
+      <span style="white-space:nowrap;">输入方案：</span>
+      <select id="sendMode" onchange="onModeChange()">
+        <option value="ps_sendinput">PowerShell底层直灌 (0错字/不走剪贴板)</option>
+        <option value="wubi">86五笔直输 (电脑需切五笔输入法)</option>
+        <option value="alt_x">Word/富文本 Alt+X (0错字/不切窗口)</option>
+        <option value="base64">Base64 离线网页解码 (配合decode.html)</option>
         <option value="ascii">纯英文/数字直输</option>
       </select>
     </div>
+    <div class="mode-row">
+      <span style="white-space:nowrap;">打字速度：</span>
+      <select id="speedMode" onchange="savePrefs()">
+        <option value="fast">极速 (4ms，适合现代电脑)</option>
+        <option value="normal" selected>标准 (7ms，兼顾速度与稳定)</option>
+        <option value="safe">稳妥 (14ms，适合老旧医院终端/五笔)</option>
+      </select>
+    </div>
+    <div id="modeTip" class="mode-tip"></div>
     <div class="row">
       <button class="btn-send" onclick="sendText()">发送到电脑病历框</button>
       <button class="btn-clear" onclick="document.getElementById('txt').value=''">清空</button>
@@ -116,9 +129,10 @@
   </div>
 
   <div class="footer-bar">
-    <button class="link-btn" onclick="openWubiModal()">五笔词库设置 (<span id="dictCount">0</span>字)</button>
-    <button class="link-btn" onclick="openApiModal()">DeepSeek API 设置</button>
-    <button class="link-btn" onclick="backupData()">复制数据备份</button>
+    <button class="link-btn" onclick="openPsModal()">PowerShell参数</button>
+    <button class="link-btn" onclick="openWubiModal()">五笔词库 (<span id="dictCount">0</span>字)</button>
+    <button class="link-btn" onclick="openApiModal()">DeepSeek API</button>
+    <button class="link-btn" onclick="backupData()">备份数据</button>
   </div>
 
   <!-- 模板编辑弹窗 -->
@@ -136,18 +150,34 @@
     </div>
   </div>
 
+  <!-- PowerShell 参数微调弹窗 -->
+  <div class="mask" id="psModal">
+    <div class="modal">
+      <h3>PowerShell 直灌时序设置</h3>
+      <p style="font-size:13px;color:#666;margin:4px 0 8px;">老旧医院电脑弹出 PowerShell 窗口较慢时，可适当调大等待时间，避免窗口还没出来就开始打命令。</p>
+      <label>按下 Win+R 后等待运行框弹出 (毫秒，默认 450)</label>
+      <input type="number" id="psRunWait" value="450" min="200" max="2000" step="50">
+      <label>回车后等待 PowerShell 窗口就绪 (毫秒，默认 1300)</label>
+      <input type="number" id="psBootWait" value="1300" min="500" max="2500" step="100">
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-clear" onclick="closeModal('psModal')">取消</button>
+        <button class="btn-send" style="background:#007aff;" onclick="savePsCfg()">保存</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 五笔词库管理弹窗 -->
   <div class="mask" id="wubiModal">
     <div class="modal">
       <h3>86五笔全量字库管理</h3>
-      <p style="font-size:13px;color:#666;margin:4px 0 8px;">将完整 86 五笔码表重命名为 <b>wubi86.txt</b> 放入与 index.html 相同的 GitHub 仓库目录，网页打开时会自动加载全部汉字并缓存；也可直接点下方按钮从手机文件导入（自动兼容 UTF-8 与 GBK 编码）。</p>
+      <p style="font-size:13px;color:#666;margin:4px 0 8px;">将完整 86 五笔码表重命名为 <b>wubi86.txt</b> 放入同目录会自动加载并缓存；也可直接从手机导入(.txt/.yaml)。</p>
       <div class="row">
         <button class="btn-blue" style="flex:1" onclick="document.getElementById('wubiFileInput').click()">导入码表文件(.txt/.yaml)</button>
         <button class="btn-blue" style="flex:1" onclick="reloadRepoWubi()">从同目录拉取 wubi86.txt</button>
         <input type="file" id="wubiFileInput" accept=".txt,.yaml,.csv,.tsv" style="display:none" onchange="importWubiFile(this.files[0])">
       </div>
-      <label>单字微调/生僻字补充（每行一条，如：骶=qey 或 髂=meak）</label>
-      <textarea id="customWubiTxt" rows="4" placeholder="骶=qey&#10;髂=meak"></textarea>
+      <label>单字微调/生僻字补充（每行一条，如：骶=meqy）</label>
+      <textarea id="customWubiTxt" rows="4" placeholder="骶=meqy&#10;髂=meak"></textarea>
       <div class="row" style="margin-top:8px;">
         <button class="btn-blue" style="flex:2" onclick="saveCustomWubi()">保存补充词条</button>
         <button class="btn-red" style="flex:1" onclick="clearImportedWubi()">重置词库</button>
@@ -178,32 +208,61 @@ const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
 const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
 let bleChar = null;
 
-// 内置高频医疗及通用86五笔基础字库（自动加载全量码表前提供基础保障）
-const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:少itr:波ihcy:升taf:降btah:增fuj:偏wtna:低wqay:略ltkg:微tmgt:见mqb:与gngd:或akgd:故tdty:拟xrn:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:月eeee:秒ittt:毫ypem:米oy:厘dffd:克dq:饱qnqy:温ijl:身tmd:态dyi:推rwy:入ty:房ynv:卧hnhy:被pu:苦adff:皮hci:肤emo:黏otni:色qcb:泽icfh:弹xgy:疹uyw:瘀ugwt:斑gygy:浅iigt:颅pdmy:畸dsak:形gaeh:眼hhh:睑hewg:苍awb:白rrrr:迟fpny:钝qgb:耳bghg:廓ybbh:道uthp:乳ennn:鼻thlj:通cepk:畅jhnh:溃ikh:疡uagd:牙ahte:龈hve:舌tgd:苔ackf:薄aigf:腻emaf:脓eey:称tqi:怒vcnu:回lkd:流iycq:桶smy:鸡cqyg:漏iyf:斗ufk:隙bji:宽paq:包qnv:块fnw:语ykg:颤fjm:鼓fkuc:摩yssr:擦rpw:尖iud:弥xqi:散aet:负mty:震fde:早jh:收nhh:缩xpw:舒wfcu:吹ktwy:叹kcy:奔dfaj:马cnng:冲ukh:枪wcwn:曲ma:胃elg:型gajf:蠕jfdj:式aa:振rde:脏eyf:剑wgij:柔cbt:硬dgjq:滑iig:胆eqgd:囊egke:墨lfou:菲adjd:输lweg:膀eypy:胱eivq:活itd:跃khtd:肛eyf:门uy:殖gqgf:器kkdk:弯yo:凸hgm:障bujj:碍bdgh:杵swtf:指rjg:趾khg:级xey:深ipws:角qej:睾tffj:肱ecxy:桡rsaq:膝eswi:跟khve:脑emhb:刺gmij:激rir:项admy:直fhh:氏qav:布dmh:粪oyaw:套duy:凝uxth:图ltui:超fhv:片thgn:磁uguy:共awy:扫rvg:描ranl:核sryn:镜quqy:鉴qthg:别kbj:危qdb:陪ukg:普uoj:禁ssfi:盐fhld:测imj:记yn:氧rnv:监jty:营apkk:养uyj:支fc:完pqb:请yge:必nte:交uq:代was:书nnhy:盼hvb:骶qey:髂meak:踝khjs:瘀ugwt";
+// 内置高频医疗及通用86五笔基础字库
+const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:少itr:波ihcy:升taf:降btah:增fuj:偏wtna:低wqay:略ltkg:微tmgt:见mqb:与gngd:或akgd:故tdty:拟xrn:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:月eeee:秒ittt:毫ypem:米oy:厘dffd:克dq:饱qnqy:温ijl:身tmd:态dyi:推rwy:入ty:房ynv:卧hnhy:被pu:苦adff:皮hci:肤emo:黏otni:色qcb:泽icfh:弹xgy:疹uyw:瘀ugwt:斑gygy:浅iigt:颅pdmy:畸dsak:形gaeh:眼hhh:睑hewg:苍awb:白rrrr:迟fpny:钝qgb:耳bghg:廓ybbh:道uthp:乳ennn:鼻thlj:通cepk:畅jhnh:溃ikh:疡uagd:牙ahte:龈hve:舌tgd:苔ackf:薄aigf:腻emaf:脓eey:称tqi:怒vcnu:回lkd:流iycq:桶smy:鸡cqyg:漏iyf:斗ufk:隙bji:宽paq:包qnv:块fnw:语ykg:颤fjm:鼓fkuc:摩yssr:擦rpw:尖iud:弥xqi:散aet:负mty:震fde:早jh:收nhh:缩xpw:舒wfcu:吹ktwy:叹kcy:奔dfaj:马cnng:冲ukh:枪wcwn:曲ma:胃elg:型gajf:蠕jfdj:式aa:振rde:脏eyf:剑wgij:柔cbt:硬dgjq:滑iig:胆eqgd:囊egke:墨lfou:菲adjd:输lweg:膀eypy:胱eivq:跃khtd:肛eyf:门uy:殖gqgf:器kkdk:弯yo:凸hgm:障bujj:碍bdgh:杵swtf:指rjg:趾khg:级xey:深ipws:角qej:睾tffj:肱ecxy:桡rsaq:膝eswi:跟khve:脑emhb:刺gmij:激rir:项admy:直fhh:氏qav:布dmh:粪oyaw:套duy:凝uxth:图ltui:超fhv:片thgn:磁uguy:共awy:扫rvg:描ranl:核sryn:镜quqy:鉴qthg:别kbj:危qdb:陪ukg:普uoj:禁ssfi:盐fhld:测imj:记yn:氧rnv:监jty:营apkk:养uyj:支fc:完pqb:请yge:必nte:交uq:代was:书nnhy:盼hvb:骶meqy:髂meak:踝khjs";
 
 const wubiDict = new Map();
 const STORAGE_TREE = 'emr_tree_v2';
 const STORAGE_WUBI_CUSTOM = 'emr_wubi_custom_v1';
 const STORAGE_WUBI_IMPORT = 'emr_wubi_import_v1';
 const STORAGE_API = 'emr_api_v1';
+const STORAGE_PREFS = 'emr_prefs_v1';
+
+const MODE_TIPS = {
+  ps_sendinput: '【使用前提】光标点进病历框，确保电脑为英文输入状态且 CapsLock 关闭。硬件将自动调起 PowerShell 随后最小化回归原病历框，直接底层注入零错字中文（不碰剪贴板）。',
+  wubi: '【使用前提】光标点进病历框，电脑切换到 86 版五笔中文输入状态（建议开启 GBK 大字集与四码唯一自动上屏）。',
+  alt_x: '【使用前提】适用于 Microsoft Word、写字板或 RichEdit 内核病历框，电脑需切至英文输入状态（记事本与多数 WPS 不支持）。',
+  base64: '【使用前提】在电脑浏览器打开本地 decode.html 并点进上方输入框，确保处于英文输入状态，敲完后一键复制粘贴。',
+  ascii: '【使用前提】电脑处于英文输入状态，直接发送纯英文、数字和标准符号。'
+};
+
+let prefs = loadPrefs();
+function loadPrefs() {
+  try {
+    return Object.assign({ mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300 },
+      JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}'));
+  } catch (e) {
+    return { mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300 };
+  }
+}
+function savePrefs() {
+  prefs.mode = document.getElementById('sendMode').value;
+  prefs.speed = document.getElementById('speedMode').value;
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+}
+function onModeChange() {
+  savePrefs();
+  document.getElementById('modeTip').textContent = MODE_TIPS[prefs.mode] || '';
+}
+function getKeyDelayMs(mode) {
+  if (prefs.speed === 'fast') return mode === 'wubi' ? 8 : 4;
+  if (prefs.speed === 'safe') return mode === 'wubi' ? 16 : 12;
+  return mode === 'wubi' ? 12 : 6; // normal
+}
 
 function buildWubiDict() {
   wubiDict.clear();
-  // 1. 加载内置基础字库
   BASE_WUBI_RAW.split(':').forEach(item => {
     if (!item) return;
-    const ch = item[0];
-    const code = item.slice(1);
+    const ch = item[0], code = item.slice(1);
     if (ch && code) wubiDict.set(ch, code);
   });
-  // 2. 加载完整导入字库
   try {
     const imp = JSON.parse(localStorage.getItem(STORAGE_WUBI_IMPORT) || 'null');
     if (imp && typeof imp === 'object') {
       for (const [k, v] of Object.entries(imp)) wubiDict.set(k, v);
     }
   } catch (e) {}
-  // 3. 加载自定义微调覆盖词条
   const custom = localStorage.getItem(STORAGE_WUBI_CUSTOM) || '';
   custom.split(/\r?\n/).forEach(line => {
     const m = line.trim().match(/^([\u4e00-\u9fa5])\s*[=:\s]\s*([a-yA-Y]{1,4})$/);
@@ -212,7 +271,6 @@ function buildWubiDict() {
   document.getElementById('dictCount').textContent = wubiDict.size;
 }
 
-// 解析二进制文本缓冲区（自动识别 UTF-8 或 Windows GBK/ANSI 编码）
 function parseAndSaveWubiBuffer(arrayBuffer) {
   let text = '';
   try {
@@ -222,17 +280,13 @@ function parseAndSaveWubiBuffer(arrayBuffer) {
   }
   const lines = text.split(/\r?\n/);
   const mapObj = {};
-  let cnt = 0;
-  let inYamlHeader = false;
-
+  let cnt = 0, inYamlHeader = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line || line.startsWith('#')) continue;
     if (line === '---') { inYamlHeader = true; continue; }
     if (line === '...') { inYamlHeader = false; continue; }
     if (inYamlHeader) continue;
-
-    // 兼容 "汉字 编码"、"编码 汉字"、"汉字=编码"、"汉字\t编码\t词频" 等常见码表格式
     const parts = line.split(/[\s=,]+/);
     if (parts.length >= 2) {
       if (/^[\u4e00-\u9fa5]$/.test(parts[0]) && /^[a-yA-Y]{1,4}$/.test(parts[1])) {
@@ -249,62 +303,98 @@ function parseAndSaveWubiBuffer(arrayBuffer) {
   return cnt;
 }
 
-// 网页启动时自动检测并加载同目录的 wubi86.txt
 async function autoLoadRepoWubi() {
   if (localStorage.getItem(STORAGE_WUBI_IMPORT)) return;
   try {
     const res = await fetch('./wubi86.txt');
     if (!res.ok) return;
-    const buf = await res.arrayBuffer();
-    const cnt = parseAndSaveWubiBuffer(buf);
+    const cnt = parseAndSaveWubiBuffer(await res.arrayBuffer());
     if (cnt > 0) setStatus(`已自动加载全量五笔字库 (${wubiDict.size} 字)`);
   } catch (e) {}
 }
 
-// 中文标点转中文输入法下的对应英文键位
+// ================= 5 种协议编码器 =================
+function pushAscii(arr, s) {
+  for (let i = 0; i < s.length; i++) arr.push(s.charCodeAt(i));
+}
+
+function strToBase64(str) {
+  const utf8 = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < utf8.length; i++) bin += String.fromCharCode(utf8[i]);
+  return btoa(bin);
+}
+
+// 方案1：PowerShell 底层 SendInput 直灌（不走剪贴板、支持 x86/x64 与 Win7/10/11、自动最小化回归原窗口）
+function encodeForPsSendInput(str) {
+  const bytes = [];
+  const delayMs = getKeyDelayMs('ps_sendinput');
+  const runWaitUnits = Math.min(250, Math.max(20, Math.round((prefs.psRunWait || 450) / 10)));
+  const bootWaitUnits = Math.min(250, Math.max(50, Math.round((prefs.psBootWait || 1300) / 10)));
+
+  bytes.push(0x06, delayMs);           // 设置高速打字间隔
+  bytes.push(0x02, 'r'.charCodeAt(0)); // Win + R 调出运行框
+  bytes.push(0x05, runWaitUnits);      // 等待运行框就绪
+  bytes.push(0x08);                    // 清空可能残留的旧命令
+  pushAscii(bytes, 'powershell -NoP -NoLogo\n');
+  bytes.push(0x05, bootWaitUnits);     // 等待 PowerShell 窗口启动
+
+  const b64 = strToBase64(str);
+  const psCmd =
+    "Add-Type 'using System;using System.Runtime.InteropServices;public class K{" +
+    "[StructLayout(LayoutKind.Sequential)]struct I{public uint t;public U u;}" +
+    "[StructLayout(LayoutKind.Explicit)]struct U{[FieldOffset(0)]public M m;[FieldOffset(0)]public C k;}" +
+    "[StructLayout(LayoutKind.Sequential)]struct M{public int a,b;public uint c,d,e;public IntPtr f;}" +
+    "[StructLayout(LayoutKind.Sequential)]struct C{public ushort v,s;public uint f,t;public IntPtr e;}" +
+    "[DllImport(\"user32\")]static extern uint SendInput(uint n,I[] i,int s);" +
+    "[DllImport(\"user32\")]static extern IntPtr GetForegroundWindow();" +
+    "[DllImport(\"user32\")]static extern bool ShowWindow(IntPtr h,int c);" +
+    "public static void T(string b){ShowWindow(GetForegroundWindow(),6);System.Threading.Thread.Sleep(380);" +
+    "foreach(char c in System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(b))){" +
+    "if(c==13)continue;I[] a=new I[2];a[0].t=a[1].t=1;" +
+    "if(c==10||c==9){a[0].u.k.v=a[1].u.k.v=(ushort)(c==10?13:9);a[1].u.k.f=2;}" +
+    "else{a[0].u.k.s=a[1].u.k.s=c;a[0].u.k.f=4;a[1].u.k.f=6;}" +
+    "SendInput(2,a,Marshal.SizeOf(typeof(I)));System.Threading.Thread.Sleep(3);}}}';" +
+    "[K]::T('" + b64 + "');exit\n";
+
+  pushAscii(bytes, psCmd);
+  return { payload: new Uint8Array(bytes), missing: [] };
+}
+
+// 方案2：86 五笔直输
 const CN_PUNCT_MAP = {
   '，': ',', '。': '.', '；': ';', '：': ':', '？': '?', '！': '!',
   '（': '(', '）': ')', '、': '\\', '“': '"', '”': '"', '‘': "'", '’': "'"
 };
-
 function encodeForWubi(str) {
-  const bytes = [];
+  const bytes = [0x06, getKeyDelayMs('wubi')];
   const missing = new Set();
-  const pushStr = (s) => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
-
   let i = 0;
   while (i < str.length) {
     const ch = str[i];
     if (ch === '\r') { i++; continue; }
     if (ch === '\n' || ch === '\t') {
-      bytes.push(ch.charCodeAt(0));
-      i++;
+      bytes.push(ch.charCodeAt(0)); i++;
     } else if (/[\u4e00-\u9fa5]/.test(ch)) {
       const code = wubiDict.get(ch);
       if (code) {
-        pushStr(code);
-        if (code.length < 4) bytes.push(0x20); // 不足4码按空格上屏，4码自动上屏
+        pushAscii(bytes, code);
+        if (code.length < 4) bytes.push(0x20);
       } else {
         missing.add(ch);
       }
       i++;
     } else if (CN_PUNCT_MAP[ch]) {
-      pushStr(CN_PUNCT_MAP[ch]);
-      i++;
+      pushAscii(bytes, CN_PUNCT_MAP[ch]); i++;
     } else if (/[0-9./+-]/.test(ch)) {
-      bytes.push(0x01, ch.charCodeAt(0)); // 数字与体征符号走小键盘通道
-      i++;
+      bytes.push(0x01, ch.charCodeAt(0)); i++;
     } else if (/[a-zA-Z]/.test(ch)) {
       let eng = '';
-      while (i < str.length && /[a-zA-Z]/.test(str[i])) {
-        eng += str[i];
-        i++;
-      }
-      pushStr(eng);
-      bytes.push(0x0A); // Enter 在中文输入法下直接上屏英文原串
+      while (i < str.length && /[a-zA-Z]/.test(str[i])) { eng += str[i]; i++; }
+      pushAscii(bytes, eng);
+      bytes.push(0x0A);
     } else if (ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) <= 0x7E) {
-      bytes.push(ch.charCodeAt(0));
-      i++;
+      bytes.push(ch.charCodeAt(0)); i++;
     } else {
       i++;
     }
@@ -312,8 +402,39 @@ function encodeForWubi(str) {
   return { payload: new Uint8Array(bytes), missing: Array.from(missing) };
 }
 
+// 方案3：Word / RichEdit 原生 Alt+X Unicode 直输
+function encodeForAltX(str) {
+  const bytes = [0x06, getKeyDelayMs('alt_x')];
+  let prevWasHex = false;
+  for (const ch of str) {
+    if (ch === '\r') continue;
+    const cp = ch.codePointAt(0);
+    if (ch === '\n' || ch === '\t') {
+      bytes.push(cp); prevWasHex = false;
+    } else if (cp >= 0x20 && cp <= 0x7E) {
+      bytes.push(cp);
+      prevWasHex = /[0-9a-fA-F]/.test(ch);
+    } else {
+      const hex = cp.toString(16).padStart(4, '0');
+      if (prevWasHex) pushAscii(bytes, 'U+'); // 防止 Word 误吞前一个十六进制数字/字母
+      pushAscii(bytes, hex);
+      bytes.push(0x03, 'x'.charCodeAt(0)); // Alt + X 转换
+      prevWasHex = false;
+    }
+  }
+  return { payload: new Uint8Array(bytes), missing: [] };
+}
+
+// 方案4：Base64 离线网页解码
+function encodeForBase64(str) {
+  const bytes = [0x06, getKeyDelayMs('base64')];
+  pushAscii(bytes, strToBase64(str) + '\n');
+  return { payload: new Uint8Array(bytes), missing: [] };
+}
+
+// 方案5：纯英文/数字直输
 function encodeForAscii(str) {
-  const bytes = [];
+  const bytes = [0x06, getKeyDelayMs('ascii')];
   for (let i = 0; i < str.length; i++) {
     const c = str.charCodeAt(i);
     if (c === 10 || c === 9 || (c >= 32 && c <= 126)) bytes.push(c);
@@ -333,7 +454,7 @@ async function connectBLE() {
     bleChar = await service.getCharacteristic(CHAR_UUID);
     document.getElementById('connBtn').classList.add('ok');
     document.getElementById('connBtn').textContent = 'EMR-Key 已连接';
-    setStatus('已连接，请确保电脑光标在病历框且处于五笔输入状态');
+    setStatus('已连接，可随时切换模式发送');
   } catch (e) {
     setStatus('连接失败：' + (e.message || e));
   }
@@ -347,7 +468,14 @@ async function sendRaw(text) {
   if (!bleChar) return alert('请先点击右上角连接蓝牙');
   if (!text) return;
   const mode = document.getElementById('sendMode').value;
-  const { payload, missing } = mode === 'wubi' ? encodeForWubi(text) : encodeForAscii(text);
+  let res;
+  if (mode === 'ps_sendinput') res = encodeForPsSendInput(text);
+  else if (mode === 'wubi') res = encodeForWubi(text);
+  else if (mode === 'alt_x') res = encodeForAltX(text);
+  else if (mode === 'base64') res = encodeForBase64(text);
+  else res = encodeForAscii(text);
+
+  const { payload, missing } = res;
   const chunkSize = 20;
   setStatus(`正在发送 (${payload.length} 字节)...`);
   try {
@@ -360,10 +488,12 @@ async function sendRaw(text) {
       } else {
         await bleChar.writeValue(chunk);
       }
-      await new Promise(r => setTimeout(r, 22));
+      await new Promise(r => setTimeout(r, 20));
     }
     if (missing.length > 0) {
-      setStatus(`已发送！未收录生僻字(${missing.join('')})，可在底部词库导入全量码表`);
+      setStatus(`已发送！五笔未收录生僻字(${missing.join('')})，可切换 PowerShell 直灌或补充词库`);
+    } else if (mode === 'ps_sendinput') {
+      setStatus('指令已发送，电脑端正在通过 SendInput 自动直灌（期间勿碰键鼠）');
     } else {
       setStatus('已全部发送至电脑端敲入');
     }
@@ -530,7 +660,19 @@ function delTpl(idx) {
 }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-// ================= 五笔词库管理 =================
+// ================= PowerShell 与五笔词库设置 =================
+function openPsModal() {
+  document.getElementById('psRunWait').value = prefs.psRunWait || 450;
+  document.getElementById('psBootWait').value = prefs.psBootWait || 1300;
+  document.getElementById('psModal').classList.add('show');
+}
+function savePsCfg() {
+  prefs.psRunWait = parseInt(document.getElementById('psRunWait').value, 10) || 450;
+  prefs.psBootWait = parseInt(document.getElementById('psBootWait').value, 10) || 1300;
+  savePrefs();
+  closeModal('psModal');
+}
+
 function openWubiModal() {
   document.getElementById('customWubiTxt').value = localStorage.getItem(STORAGE_WUBI_CUSTOM) || '';
   document.getElementById('wubiModal').classList.add('show');
@@ -554,8 +696,7 @@ async function reloadRepoWubi() {
   try {
     const res = await fetch('./wubi86.txt?t=' + Date.now());
     if (!res.ok) return alert('同目录下未找到 wubi86.txt，请先将该文件上传至 GitHub 仓库');
-    const buf = await res.arrayBuffer();
-    const cnt = parseAndSaveWubiBuffer(buf);
+    const cnt = parseAndSaveWubiBuffer(await res.arrayBuffer());
     alert(`拉取成功！共加载 ${cnt} 个单字编码，当前词库 ${wubiDict.size} 字`);
   } catch (e) {
     alert('拉取失败：' + e.message);
@@ -615,7 +756,7 @@ async function toggleRecord() {
 async function handleAudioFile(file) {
   if (!file) return;
   const cfg = JSON.parse(localStorage.getItem(STORAGE_API) || '{}');
-  if (!cfg.key) return alert('请先在底部“DeepSeek API 设置”中填入 API Key');
+  if (!cfg.key) return alert('请先在底部“DeepSeek API”中填入 API Key');
   setStatus('正在转码并调用 DeepSeek 语音识别...');
   try {
     const arrayBuf = await file.arrayBuffer();
@@ -675,7 +816,7 @@ async function generateEMR() {
   const raw = document.getElementById('rawNote').value.trim();
   if (!raw) return alert('请先录音或输入病情要点');
   const cfg = JSON.parse(localStorage.getItem(STORAGE_API) || '{}');
-  if (!cfg.key) return alert('请先在底部“DeepSeek API 设置”中填入 API Key');
+  if (!cfg.key) return alert('请先在底部“DeepSeek API”中填入 API Key');
   setStatus('DeepSeek 正在生成病历...');
   try {
     const res = await fetch('https://api.deepseek.com/chat/completions', {
@@ -703,6 +844,10 @@ function backupData() {
   navigator.clipboard.writeText(dump).then(() => alert('备份已复制到剪贴板，请粘贴到备忘录保存'));
 }
 
+// 初始化恢复偏好设置
+document.getElementById('sendMode').value = prefs.mode;
+document.getElementById('speedMode').value = prefs.speed;
+document.getElementById('modeTip').textContent = MODE_TIPS[prefs.mode] || '';
 buildWubiDict();
 renderAll();
 autoLoadRepoWubi();
