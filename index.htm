@@ -5,34 +5,230 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>病历快输助手</title>
 <style>
-  :root {
-    --bg: #f3f5f9;
-    --card: #ffffff;
+  /* ================= 5 套豪华毛玻璃主题变量 ================= */
+  :root, [data-theme="aurora"] {
+    --bg-base: #e9f0fb;
+    --orb-1: rgba(56, 189, 248, 0.42);
+    --orb-2: rgba(129, 140, 248, 0.36);
+    --orb-3: rgba(52, 211, 153, 0.28);
+    --glass: rgba(255, 255, 255, 0.56);
+    --glass-strong: rgba(255, 255, 255, 0.78);
+    --glass-soft: rgba(255, 255, 255, 0.40);
+    --glass-header: rgba(242, 247, 255, 0.68);
+    --glass-sheet: rgba(250, 252, 255, 0.90);
+    --glass-border: rgba(255, 255, 255, 0.72);
+    --glass-edge: rgba(15, 23, 42, 0.08);
+    --glass-shadow: 0 10px 30px rgba(31, 58, 114, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     --text: #0f172a;
-    --text-sub: #64748b;
-    --text-muted: #94a3b8;
-    --primary: #0a66ff;
-    --primary-soft: #eaf2ff;
-    --ai: #5b4cf5;
-    --ai-soft: #f2f0ff;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #0a66ff;
+    --accent-2: #3b82f6;
+    --accent-soft: rgba(10, 102, 255, 0.12);
+    --accent-text: #ffffff;
+    --ai: #6366f1;
+    --ai-2: #8b5cf6;
+    --ai-soft: rgba(99, 102, 241, 0.13);
     --success: #10b981;
-    --success-soft: #e6f9f1;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --success-text: #047857;
     --danger: #ef4444;
-    --danger-soft: #feecec;
-    --border: rgba(15, 23, 42, 0.08);
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    --radius: 14px;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --input-bg: rgba(255, 255, 255, 0.62);
+    --chip-bg: rgba(255, 255, 255, 0.52);
+    --chip-active-bg: #0f172a;
+    --chip-active-text: #ffffff;
+    --fab-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.92));
+    --fab-text: #ffffff;
+    --mark-bg: rgba(250, 204, 21, 0.55);
+    --theme-dot: linear-gradient(135deg, #38bdf8, #818cf8);
+  }
+
+  [data-theme="obsidian"] {
+    --bg-base: #0b0b0f;
+    --orb-1: rgba(217, 160, 62, 0.30);
+    --orb-2: rgba(168, 112, 34, 0.24);
+    --orb-3: rgba(251, 191, 36, 0.15);
+    --glass: rgba(26, 24, 30, 0.58);
+    --glass-strong: rgba(34, 31, 38, 0.80);
+    --glass-soft: rgba(255, 255, 255, 0.06);
+    --glass-header: rgba(14, 13, 18, 0.72);
+    --glass-sheet: rgba(22, 20, 26, 0.94);
+    --glass-border: rgba(245, 208, 128, 0.22);
+    --glass-edge: rgba(245, 208, 128, 0.12);
+    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 179, 0.18);
+    --text: #f8f5ee;
+    --text-sub: #c6bda8;
+    --text-muted: #8f8675;
+    --accent: #e0a93b;
+    --accent-2: #f4cb6c;
+    --accent-soft: rgba(224, 169, 59, 0.18);
+    --accent-text: #161209;
+    --ai: #f5b942;
+    --ai-2: #d9822b;
+    --ai-soft: rgba(245, 185, 66, 0.16);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.18);
+    --success-text: #6ee7b7;
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.18);
+    --input-bg: rgba(14, 13, 18, 0.62);
+    --chip-bg: rgba(255, 255, 255, 0.08);
+    --chip-active-bg: linear-gradient(135deg, #e0a93b, #f3ca6b);
+    --chip-active-text: #141008;
+    --fab-bg: linear-gradient(135deg, #e0a93b, #c58922);
+    --fab-text: #141008;
+    --mark-bg: rgba(245, 185, 66, 0.35);
+    --theme-dot: linear-gradient(135deg, #f6d365, #b87a1e);
+  }
+
+  [data-theme="sapphire"] {
+    --bg-base: #070d1f;
+    --orb-1: rgba(37, 99, 235, 0.42);
+    --orb-2: rgba(139, 92, 246, 0.34);
+    --orb-3: rgba(6, 182, 212, 0.28);
+    --glass: rgba(18, 28, 56, 0.54);
+    --glass-strong: rgba(24, 38, 74, 0.78);
+    --glass-soft: rgba(147, 197, 253, 0.09);
+    --glass-header: rgba(9, 16, 36, 0.72);
+    --glass-sheet: rgba(14, 23, 46, 0.94);
+    --glass-border: rgba(147, 197, 253, 0.24);
+    --glass-edge: rgba(147, 197, 253, 0.14);
+    --glass-shadow: 0 14px 36px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(191, 219, 254, 0.2);
+    --text: #f1f5f9;
+    --text-sub: #b6c6e3;
+    --text-muted: #7c92b8;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --accent-text: #ffffff;
+    --ai: #818cf8;
+    --ai-2: #38bdf8;
+    --ai-soft: rgba(129, 140, 248, 0.20);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.18);
+    --success-text: #6ee7b7;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --input-bg: rgba(9, 16, 36, 0.58);
+    --chip-bg: rgba(148, 163, 184, 0.14);
+    --chip-active-bg: linear-gradient(135deg, #0ea5e9, #6366f1);
+    --chip-active-text: #ffffff;
+    --fab-bg: linear-gradient(135deg, #2563eb, #4f46e5);
+    --fab-text: #ffffff;
+    --mark-bg: rgba(56, 189, 248, 0.35);
+    --theme-dot: linear-gradient(135deg, #38bdf8, #6366f1);
+  }
+
+  [data-theme="champagne"] {
+    --bg-base: #f7efe8;
+    --orb-1: rgba(251, 182, 144, 0.44);
+    --orb-2: rgba(244, 143, 177, 0.30);
+    --orb-3: rgba(253, 224, 166, 0.46);
+    --glass: rgba(255, 251, 247, 0.60);
+    --glass-strong: rgba(255, 252, 249, 0.82);
+    --glass-soft: rgba(255, 255, 255, 0.44);
+    --glass-header: rgba(252, 245, 239, 0.72);
+    --glass-sheet: rgba(255, 251, 247, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.80);
+    --glass-edge: rgba(120, 74, 48, 0.10);
+    --glass-shadow: 0 10px 30px rgba(138, 86, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --text: #2c1e18;
+    --text-sub: #6b5246;
+    --text-muted: #967b6d;
+    --accent: #c2643b;
+    --accent-2: #d98254;
+    --accent-soft: rgba(194, 100, 59, 0.13);
+    --accent-text: #ffffff;
+    --ai: #a8557c;
+    --ai-2: #c96f63;
+    --ai-soft: rgba(168, 85, 124, 0.13);
+    --success: #15803d;
+    --success-soft: rgba(21, 128, 61, 0.14);
+    --success-text: #166534;
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.12);
+    --input-bg: rgba(255, 255, 255, 0.68);
+    --chip-bg: rgba(255, 255, 255, 0.56);
+    --chip-active-bg: #3b261d;
+    --chip-active-text: #fff8f3;
+    --fab-bg: linear-gradient(135deg, #3b261d, #5c3a2c);
+    --fab-text: #fff8f3;
+    --mark-bg: rgba(251, 191, 36, 0.42);
+    --theme-dot: linear-gradient(135deg, #f3a683, #d98254);
+  }
+
+  [data-theme="emerald"] {
+    --bg-base: #061714;
+    --orb-1: rgba(16, 185, 129, 0.36);
+    --orb-2: rgba(20, 184, 166, 0.30);
+    --orb-3: rgba(52, 211, 153, 0.20);
+    --glass: rgba(12, 38, 34, 0.56);
+    --glass-strong: rgba(16, 48, 43, 0.80);
+    --glass-soft: rgba(110, 231, 183, 0.08);
+    --glass-header: rgba(7, 24, 21, 0.74);
+    --glass-sheet: rgba(10, 31, 28, 0.94);
+    --glass-border: rgba(110, 231, 183, 0.24);
+    --glass-edge: rgba(110, 231, 183, 0.13);
+    --glass-shadow: 0 14px 36px rgba(0, 12, 10, 0.58), inset 0 1px 0 rgba(167, 243, 208, 0.20);
+    --text: #ecfdf5;
+    --text-sub: #a7d5c7;
+    --text-muted: #6ca393;
+    --accent: #10b981;
+    --accent-2: #14b8a6;
+    --accent-soft: rgba(16, 185, 129, 0.20);
+    --accent-text: #041d15;
+    --ai: #2dd4bf;
+    --ai-2: #34d399;
+    --ai-soft: rgba(45, 212, 191, 0.18);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.20);
+    --success-text: #6ee7b7;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --input-bg: rgba(6, 22, 19, 0.62);
+    --chip-bg: rgba(167, 243, 208, 0.10);
+    --chip-active-bg: linear-gradient(135deg, #10b981, #2dd4bf);
+    --chip-active-text: #041d15;
+    --fab-bg: linear-gradient(135deg, #10b981, #0d9488);
+    --fab-text: #041d15;
+    --mark-bg: rgba(45, 212, 191, 0.35);
+    --theme-dot: linear-gradient(135deg, #34d399, #0d9488);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--bg-base);
     color: var(--text);
     margin: 0;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
     line-height: 1.45;
+    transition: background 0.35s ease, color 0.3s ease;
   }
+
+  /* 流动环境光背景层（撑起透明毛玻璃折射质感） */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--bg-base);
+    transition: background 0.4s ease;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(68px);
+    opacity: 0.92;
+    transition: background 0.45s ease;
+  }
+  .orb-1 { width: 320px; height: 320px; top: -90px; left: -80px; background: var(--orb-1); }
+  .orb-2 { width: 300px; height: 300px; top: 18%; right: -100px; background: var(--orb-2); }
+  .orb-3 { width: 340px; height: 340px; bottom: -110px; left: 15%; background: var(--orb-3); }
+
   button {
     font-family: inherit;
     border: none;
@@ -41,26 +237,26 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease, border-color 0.2s ease;
   }
-  button:active:not(:disabled) { transform: scale(0.97); }
-  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:disabled { opacity: 0.58; cursor: not-allowed; }
   svg { flex-shrink: 0; }
 
-  /* 顶部毛玻璃导航栏 */
+  /* 顶部悬浮玻璃导航栏 */
   .header {
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(243, 245, 249, 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
+    background: var(--glass-header);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
     padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
   .header-left {
     display: flex;
@@ -68,29 +264,44 @@
     gap: 6px;
     min-width: 0;
   }
-  .app-title {
+  .brand-switch {
+    background: transparent;
+    color: var(--text);
+    padding: 3px 6px 3px 2px;
+    border-radius: 10px;
     font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
     white-space: nowrap;
-    margin-right: 2px;
+  }
+  .theme-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--theme-dot);
+    box-shadow: 0 0 8px var(--orb-1);
+    flex-shrink: 0;
   }
   .hdr-btn {
-    background: var(--card);
+    background: var(--glass-strong);
     color: var(--text);
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
     padding: 5px 10px;
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
-  .hdr-btn.voice { color: var(--ai); border-color: rgba(91, 76, 245, 0.2); background: var(--ai-soft); }
+  .hdr-btn.voice { color: var(--ai); background: var(--ai-soft); border-color: var(--glass-border); }
   .ble-pill {
-    background: var(--card);
+    background: var(--glass-strong);
     color: var(--text-sub);
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
     padding: 5px 10px;
     font-size: 12px;
@@ -102,26 +313,30 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #cbd5e1;
+    background: var(--text-muted);
+    opacity: 0.6;
   }
   .ble-pill.ok {
     background: var(--success-soft);
-    color: #059669;
-    border-color: rgba(16, 185, 129, 0.25);
+    color: var(--success-text);
+    border-color: rgba(16, 185, 129, 0.32);
   }
   .ble-pill.ok .dot {
+    opacity: 1;
     background: var(--success);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
   }
 
-  .container { padding: 12px 14px 0; max-width: 680px; margin: 0 auto; }
+  .container { padding: 14px 14px 0; max-width: 680px; margin: 0 auto; }
 
-  /* 核心输入发送卡片 */
+  /* 豪华毛玻璃主输入卡片 */
   .editor-card {
-    background: var(--card);
-    border-radius: 16px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
     margin-bottom: 12px;
   }
@@ -129,31 +344,38 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 14px 0;
+    gap: 8px;
+    padding: 11px 14px 2px;
     font-size: 12px;
     color: var(--text-muted);
   }
+  .meta-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .scheme-tag {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--primary);
-    background: var(--primary-soft);
-    padding: 2px 8px;
-    border-radius: 6px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--glass-edge);
+    padding: 3px 9px;
+    border-radius: 99px;
     font-weight: 600;
     font-size: 11px;
     cursor: pointer;
   }
+  .ai-tag {
+    color: var(--ai);
+    background: var(--ai-soft);
+  }
   #txt {
     width: 100%;
-    height: 146px;
+    height: 150px;
     border: none;
     outline: none;
     resize: none;
-    padding: 10px 14px;
+    padding: 10px 15px;
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--text);
     background: transparent;
     font-family: inherit;
@@ -165,13 +387,14 @@
     justify-content: space-between;
     gap: 8px;
     padding: 10px 12px;
-    background: #fafbfd;
-    border-top: 1px solid var(--border);
+    background: var(--glass-soft);
+    border-top: 1px solid var(--glass-edge);
   }
   .btn-ghost {
-    background: #edf0f5;
+    background: var(--chip-bg);
     color: var(--text-sub);
-    border-radius: 10px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 12px;
     padding: 10px 12px;
     font-size: 13px;
     font-weight: 600;
@@ -179,38 +402,40 @@
   }
   .btn-send {
     flex: 1;
-    background: linear-gradient(135deg, #0a66ff 0%, #2575fc 100%);
-    color: #fff;
-    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: var(--accent-text);
+    border-radius: 12px;
     padding: 11px 16px;
     font-size: 15px;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(10, 102, 255, 0.24);
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
   }
   .status-line {
     padding: 0 14px 10px;
-    background: #fafbfd;
+    background: var(--glass-soft);
     font-size: 12px;
     color: var(--text-sub);
     display: none;
   }
   .status-line.show { display: block; }
 
-  /* AI 一键生成行（位于搜索栏上方） */
+  /* AI 一键生成 + 拍照录入玻璃条（位于搜索栏上方） */
   .ai-quick-bar {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: linear-gradient(135deg, #f8f7ff 0%, #ffffff 100%);
-    border: 1px solid rgba(91, 76, 245, 0.22);
-    border-radius: 12px;
-    padding: 5px 5px 5px 11px;
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 15px;
+    padding: 6px 6px 6px 12px;
     margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(91, 76, 245, 0.06);
   }
   .ai-quick-bar:focus-within {
     border-color: var(--ai);
-    box-shadow: 0 0 0 3px rgba(91, 76, 245, 0.12);
+    box-shadow: 0 0 0 3px var(--ai-soft), var(--glass-shadow);
   }
   .ai-sparkle { color: var(--ai); }
   #aiQuickInput {
@@ -224,61 +449,74 @@
     padding: 6px 2px;
     font-family: inherit;
   }
-  #aiQuickInput::placeholder { color: #8b86b8; font-size: 13px; }
+  #aiQuickInput::placeholder { color: var(--text-muted); font-size: 13px; }
+  .btn-cam-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    background: var(--ai-soft);
+    color: var(--ai);
+    border: 1px solid var(--glass-edge);
+    flex-shrink: 0;
+  }
   .btn-ai-quick {
-    background: linear-gradient(135deg, #5b4cf5 0%, #7c3aed 100%);
+    background: linear-gradient(135deg, var(--ai) 0%, var(--ai-2) 100%);
     color: #fff;
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 8px 12px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(91, 76, 245, 0.24);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
   }
 
-  /* 搜索框 */
+  /* 毛玻璃搜索栏 */
   .search-wrap {
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .search-icon {
     position: absolute;
-    left: 13px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-muted);
     pointer-events: none;
+    z-index: 1;
   }
   #searchInput {
     width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 36px 10px 38px;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 14px;
+    padding: 11px 38px 11px 40px;
     font-size: 15px;
     color: var(--text);
     outline: none;
-    box-shadow: var(--shadow);
   }
-  #searchInput:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(10, 102, 255, 0.12); }
+  #searchInput:focus { border-color: var(--accent); }
   #searchInput::placeholder { color: var(--text-muted); font-size: 14px; }
   .search-clear {
     position: absolute;
-    right: 8px;
+    right: 9px;
     top: 50%;
     transform: translateY(-50%);
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #e2e8f0;
-    color: #475569;
+    background: var(--chip-bg);
+    color: var(--text-sub);
     font-size: 14px;
     display: none;
     padding: 0;
   }
   .search-clear.show { display: inline-flex; }
 
-  /* 分类切换与填入模式栏 */
+  /* 模板区顶栏与分类标签 */
   .tpl-toolbar {
     display: flex;
     align-items: center;
@@ -293,22 +531,25 @@
   }
   .mini-seg {
     display: inline-flex;
-    background: #e6eaf1;
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 2px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
   .mini-seg button {
     font-size: 11px;
     font-weight: 600;
     color: var(--text-sub);
     background: transparent;
-    padding: 4px 9px;
-    border-radius: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
   }
   .mini-seg button.active {
-    background: var(--card);
+    background: var(--glass-strong);
     color: var(--text);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
 
   .tabs-scroll {
@@ -322,54 +563,62 @@
   }
   .tabs-scroll::-webkit-scrollbar { display: none; }
   .cat-tab {
-    background: #e8ecf3;
-    color: #475569;
-    padding: 6px 13px;
+    background: var(--glass);
+    color: var(--text-sub);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 6px 14px;
     border-radius: 99px;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
   }
   .cat-tab.active {
-    background: var(--text);
-    color: #fff;
+    background: var(--chip-active-bg);
+    color: var(--chip-active-text);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
   }
   .sub-tab {
-    background: var(--card);
+    background: var(--glass-soft);
     color: var(--text-sub);
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-edge);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 5px 11px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
   .sub-tab.active {
-    background: var(--primary-soft);
-    color: var(--primary);
-    border-color: rgba(10, 102, 255, 0.25);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
-  /* 模板预览卡片列表 */
+  /* 模板预览玻璃卡片 */
   .tpl-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     margin-top: 4px;
   }
   .tpl-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 12px 13px;
-    box-shadow: var(--shadow);
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 13px 14px;
+    box-shadow: var(--glass-shadow);
     cursor: pointer;
     transition: border-color 0.15s, transform 0.12s;
   }
   .tpl-card:active {
     transform: scale(0.985);
-    border-color: var(--primary);
-    background: #f8fbff;
+    border-color: var(--accent);
   }
   .tpl-card-head {
     display: flex;
@@ -380,7 +629,7 @@
   }
   .tpl-card-name {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -388,14 +637,15 @@
   }
   .tpl-card-badge {
     font-size: 11px;
-    color: var(--text-muted);
-    background: #f1f5f9;
-    padding: 2px 7px;
-    border-radius: 6px;
+    color: var(--text-sub);
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
+    padding: 2px 8px;
+    border-radius: 99px;
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .tpl-card-badge.path { color: var(--primary); background: var(--primary-soft); }
+  .tpl-card-badge.path { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
   .tpl-card-preview {
     font-size: 13px;
     color: var(--text-sub);
@@ -403,12 +653,12 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    line-height: 1.5;
+    line-height: 1.52;
   }
   mark {
-    background: #fef08a;
+    background: var(--mark-bg);
     color: var(--text);
-    border-radius: 3px;
+    border-radius: 4px;
     padding: 0 2px;
   }
   .empty-state {
@@ -418,33 +668,39 @@
     font-size: 13px;
   }
 
-  /* 右下角悬浮“管理目录”按钮 */
+  /* 右下角悬浮按钮 */
   .fab-mgr {
     position: fixed;
     right: 16px;
     bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 35;
-    background: #0f172a;
-    color: #ffffff;
+    background: var(--fab-bg);
+    color: var(--fab-text);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border-radius: 99px;
-    padding: 12px 16px;
+    padding: 12px 17px;
     font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
   }
 
-  /* 顶部轻提示 Toast */
+  /* 轻提示 Toast */
   .toast {
     position: fixed;
-    top: 62px;
+    top: 64px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: #fff;
-    padding: 8px 14px;
+    padding: 8px 15px;
     border-radius: 99px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     z-index: 140;
     opacity: 0;
     pointer-events: none;
@@ -456,12 +712,12 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 独立全屏：目录与模板管理页面 */
+  /* 独立全屏：目录与模板管理 */
   .screen {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: var(--bg);
+    background: var(--bg-base);
     transform: translateX(100%);
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
@@ -469,8 +725,10 @@
   }
   .screen.open { transform: translateX(0); }
   .screen-header {
-    background: var(--card);
-    border-bottom: 1px solid var(--border);
+    background: var(--glass-header);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
     padding: 11px 14px;
     display: flex;
     align-items: center;
@@ -488,12 +746,14 @@
     margin: 0 auto;
   }
   .mgr-section {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 13px;
     margin-bottom: 12px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--glass-shadow);
   }
   .mgr-sec-head {
     display: flex;
@@ -508,7 +768,7 @@
     justify-content: space-between;
     padding-top: 8px;
     margin-top: 6px;
-    border-top: 1px dashed var(--border);
+    border-top: 1px dashed var(--glass-edge);
     font-size: 13px;
   }
   .mgr-tpl-row {
@@ -517,21 +777,23 @@
     justify-content: space-between;
     gap: 10px;
     padding: 10px 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--glass-edge);
   }
   .mgr-tpl-row:first-child { border-top: none; padding-top: 2px; }
-  .btn-xs { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 7px; }
-  .btn-soft-blue { background: var(--primary-soft); color: var(--primary); }
+  .btn-xs { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 8px; }
+  .btn-soft-blue { background: var(--accent-soft); color: var(--accent); }
+  .btn-soft-ai { background: var(--ai-soft); color: var(--ai); }
   .btn-soft-red { background: var(--danger-soft); color: var(--danger); }
-  .btn-soft-gray { background: #eef1f6; color: var(--text-sub); }
+  .btn-soft-gray { background: var(--chip-bg); color: var(--text-sub); }
 
-  /* 底部抽屉弹窗 */
+  /* 玻璃抽屉弹窗 */
   .mask {
     position: fixed;
     inset: 0;
     z-index: 80;
-    background: rgba(15, 23, 42, 0.42);
-    backdrop-filter: blur(2px);
+    background: rgba(2, 6, 23, 0.48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -541,15 +803,20 @@
   .sheet {
     width: 100%;
     max-width: 560px;
-    background: var(--card);
-    border-radius: 20px 20px 0 0;
-    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
-    max-height: 88vh;
+    background: var(--glass-sheet);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border-top: 1px solid var(--glass-border);
+    border-radius: 24px 24px 0 0;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    max-height: 90vh;
     overflow-y: auto;
+    color: var(--text);
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.22);
     animation: slideUp 0.22s ease;
   }
   @keyframes slideUp {
-    from { transform: translateY(30px); opacity: 0.6; }
+    from { transform: translateY(32px); opacity: 0.6; }
     to { transform: translateY(0); opacity: 1; }
   }
   .sheet-head {
@@ -558,12 +825,12 @@
     justify-content: space-between;
     margin-bottom: 12px;
   }
-  .sheet-title { font-size: 17px; font-weight: 700; margin: 0; }
+  .sheet-title { font-size: 17px; font-weight: 800; margin: 0; }
   .btn-close {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: #f1f5f9;
+    background: var(--chip-bg);
     color: var(--text-sub);
     font-size: 16px;
     padding: 0;
@@ -579,22 +846,22 @@
     width: 100%;
     padding: 10px 12px;
     font-size: 15px;
-    border: 1px solid #dbe1ea;
-    border-radius: 10px;
-    background: #fff;
+    border: 1px solid var(--glass-edge);
+    border-radius: 11px;
+    background: var(--input-bg);
     color: var(--text);
     font-family: inherit;
     outline: none;
   }
-  .input-ctrl:focus { border-color: var(--primary); }
+  .input-ctrl:focus { border-color: var(--accent); }
   .row { display: flex; gap: 8px; align-items: center; }
 
-  /* 模板弹窗内 AI 生成条 */
+  /* 模板弹窗内 AI + 拍照条 */
   .tpl-ai-box {
     background: var(--ai-soft);
-    border: 1px solid rgba(91, 76, 245, 0.2);
-    border-radius: 11px;
-    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 9px;
     margin-top: 10px;
   }
   .tpl-ai-head {
@@ -606,28 +873,25 @@
     font-weight: 700;
     color: var(--ai);
   }
-  .tpl-ai-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
+  .tpl-ai-row { display: flex; gap: 6px; align-items: center; }
   .tpl-ai-row input {
     flex: 1;
     min-width: 0;
     padding: 8px 10px;
     font-size: 13px;
-    border: 1px solid rgba(91, 76, 245, 0.22);
-    border-radius: 8px;
-    background: #fff;
+    border: 1px solid var(--glass-edge);
+    border-radius: 9px;
+    background: var(--input-bg);
+    color: var(--text);
     outline: none;
     font-family: inherit;
   }
-  .tpl-ai-row input:focus { border-color: var(--ai); }
 
-  /* 方案选择单选卡片 */
+  /* 方案与 API 单选卡片 */
   .scheme-option {
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
+    border: 1.5px solid var(--glass-edge);
+    background: var(--glass-soft);
+    border-radius: 13px;
     padding: 10px 12px;
     margin-bottom: 8px;
     cursor: pointer;
@@ -637,8 +901,8 @@
     gap: 10px;
   }
   .scheme-option.active {
-    border-color: var(--primary);
-    background: #f5f9ff;
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
   .scheme-opt-title { font-size: 14px; font-weight: 700; color: var(--text); }
   .scheme-opt-desc { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
@@ -646,14 +910,14 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--text-muted);
     flex-shrink: 0;
     margin-top: 2px;
     position: relative;
   }
   .scheme-option.active .scheme-check {
-    border-color: var(--primary);
-    background: var(--primary);
+    border-color: var(--accent);
+    background: var(--accent);
   }
   .scheme-option.active .scheme-check::after {
     content: "";
@@ -663,81 +927,100 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--accent-text);
   }
 
-  .speed-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
+  .speed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .speed-btn {
     flex-direction: column;
     gap: 2px;
     padding: 9px 6px;
-    border-radius: 10px;
-    border: 1.5px solid var(--border);
-    background: #fff;
+    border-radius: 11px;
+    border: 1.5px solid var(--glass-edge);
+    background: var(--glass-soft);
     color: var(--text);
   }
   .speed-btn strong { font-size: 13px; }
   .speed-btn span { font-size: 11px; color: var(--text-muted); font-weight: 400; }
-  .speed-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-  .speed-btn.active span { color: var(--primary); }
+  .speed-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .speed-btn.active span { color: var(--accent); opacity: 0.85; }
 
   .sub-panel {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
+    border-radius: 13px;
     padding: 12px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
 
-  /* 录音弹窗按钮 */
+  /* 录音弹窗动作按钮 */
+  .voice-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .btn-rec-lg {
-    flex: 1;
-    background: #ef4444;
+    background: linear-gradient(135deg, #ef4444, #f43f5e);
     color: #fff;
-    padding: 12px;
+    padding: 11px 6px;
     border-radius: 12px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
   }
   .btn-rec-lg.recording { background: #0f172a; animation: pulse 1.2s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.72; } }
   .btn-file-lg {
-    flex: 1;
-    background: var(--primary-soft);
-    color: var(--primary);
-    padding: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--glass-edge);
+    padding: 11px 6px;
     border-radius: 12px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-cam-lg {
+    background: var(--ai-soft);
+    color: var(--ai);
+    border: 1px solid var(--glass-edge);
+    padding: 11px 6px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
   }
   .btn-ai-gen {
     width: 100%;
     margin-top: 10px;
-    background: linear-gradient(135deg, #5b4cf5 0%, #7c3aed 100%);
+    background: linear-gradient(135deg, var(--ai) 0%, var(--ai-2) 100%);
     color: #fff;
     padding: 12px;
     border-radius: 12px;
     font-size: 15px;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(91, 76, 245, 0.24);
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
   }
 </style>
 </head>
 <body>
-  <!-- 顶部导航栏 -->
+  <!-- 流动环境光底层 -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- 全局隐藏图片输入（支持拍照与相册选图） -->
+  <input type="file" id="globalImgInput" accept="image/*" style="display:none" onchange="onImageSelected(this)">
+
+  <!-- 顶部毛玻璃导航栏 -->
   <header class="header">
     <div class="header-left">
-      <span class="app-title">病历快输助手</span>
+      <button class="brand-switch" onclick="cycleTheme()" title="点击切换主题样式">
+        <span class="theme-dot"></span>
+        <span>病历快输助手</span>
+      </button>
       <button class="hdr-btn" onclick="openSchemeModal()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
         方案
       </button>
       <button class="hdr-btn voice" onclick="openVoiceModal()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
         录音
       </button>
     </div>
@@ -748,28 +1031,34 @@
   </header>
 
   <main class="container">
-    <!-- 主输入与发送卡片 -->
+    <!-- 主输入与发送毛玻璃卡片 -->
     <section class="editor-card">
       <div class="editor-meta">
-        <span id="activeSchemeBadge" class="scheme-tag" onclick="openSchemeModal()"></span>
+        <div class="meta-tags">
+          <span id="activeSchemeBadge" class="scheme-tag" onclick="openSchemeModal()"></span>
+          <span id="activeAiBadge" class="scheme-tag ai-tag" onclick="openApiModal()"></span>
+        </div>
         <span id="charCount">0 字</span>
       </div>
-      <textarea id="txt" placeholder="点击下方模板填入、用 AI 一键生成，或直接粘贴病历，核对无误后发送到电脑..." oninput="updateCharCount()"></textarea>
+      <textarea id="txt" placeholder="点击下方模板填入、用 AI 一键生成或拍照录入病历，核对后发送到电脑..." oninput="updateCharCount()"></textarea>
       <div class="editor-footer">
         <button class="btn-ghost" onclick="clearTxt()">清空</button>
         <button class="btn-ghost" onclick="saveCurrentAsTemplate()">存为模板</button>
         <button class="btn-send" onclick="sendText()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           发送到电脑
         </button>
       </div>
       <div id="status" class="status-line"></div>
     </section>
 
-    <!-- AI 一键生成行（搜索栏上方） -->
+    <!-- AI 一键生成 + 拍照文字录入栏（位于搜索栏上方） -->
     <div class="ai-quick-bar">
       <svg class="ai-sparkle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
-      <input type="text" id="aiQuickInput" placeholder="输入简短要求，DeepSeek 一键生成病历至输入框..." onkeydown="if(event.key==='Enter') aiQuickGenerate()">
+      <input type="text" id="aiQuickInput" placeholder="输入简短要求，或点相机拍照录入化验/病历..." onkeydown="if(event.key==='Enter') aiQuickGenerate()">
+      <button id="aiQuickCamBtn" class="btn-cam-icon" title="拍照/选图识别录入" onclick="triggerImageCapture('main')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
       <button id="aiQuickBtn" class="btn-ai-quick" onclick="aiQuickGenerate()">AI 生成</button>
     </div>
 
@@ -789,7 +1078,7 @@
       </div>
     </div>
 
-    <!-- 分类导航（搜索时自动隐藏） -->
+    <!-- 分类导航 -->
     <div id="catNavWrap">
       <div class="tabs-scroll" id="catTabs"></div>
       <div class="tabs-scroll" id="subTabs"></div>
@@ -847,12 +1136,15 @@
     </div>
   </div>
 
-  <!-- ================= 弹窗 1：方案与打字速度设置 ================= -->
+  <!-- ================= 弹窗 1：方案、速度与外观设置 ================= -->
   <div class="mask" id="schemeModal" onclick="maskClick(event,'schemeModal')">
     <div class="sheet">
       <div class="sheet-head">
         <h3 class="sheet-title">输入方案与速度</h3>
-        <button class="btn-close" onclick="closeModal('schemeModal')">×</button>
+        <div class="row">
+          <button class="btn-xs btn-soft-ai" onclick="openApiModal()">AI 模型与接口</button>
+          <button class="btn-close" onclick="closeModal('schemeModal')">×</button>
+        </div>
       </div>
 
       <span class="field-label" style="margin-top:0;">选择发送协议</span>
@@ -896,33 +1188,34 @@
     </div>
   </div>
 
-  <!-- ================= 弹窗 2：录音转写与 DeepSeek 生成 ================= -->
+  <!-- ================= 弹窗 2：录音转写、拍照识字与 AI 病历 ================= -->
   <div class="mask" id="voiceModal" onclick="maskClick(event,'voiceModal')">
     <div class="sheet">
       <div class="sheet-head">
-        <h3 class="sheet-title">录音转写与 AI 病历</h3>
+        <h3 class="sheet-title">录音 / 拍照与 AI 病历</h3>
         <div class="row">
-          <button class="btn-xs btn-soft-blue" onclick="openApiModal()">API 设置</button>
+          <button class="btn-xs btn-soft-ai" onclick="openApiModal()">模型与 API</button>
           <button class="btn-close" onclick="closeModal('voiceModal')">×</button>
         </div>
       </div>
 
-      <div class="row">
-        <button id="recBtn" class="btn-rec-lg" onclick="toggleRecord()">开始现场录音</button>
-        <button class="btn-file-lg" onclick="document.getElementById('audioInput').click()">导入本地录音</button>
+      <div class="voice-actions">
+        <button id="recBtn" class="btn-rec-lg" onclick="toggleRecord()">现场录音</button>
+        <button class="btn-file-lg" onclick="document.getElementById('audioInput').click()">导入录音</button>
+        <button id="voiceCamBtn" class="btn-cam-lg" onclick="triggerImageCapture('voice')">拍照识字</button>
         <input type="file" id="audioInput" accept="audio/*,.m4a,.mp3,.wav" style="display:none" onchange="handleAudioFile(this.files[0])">
       </div>
 
-      <span class="field-label">转写原文 / 病情要点</span>
-      <textarea id="rawNote" class="input-ctrl" rows="5" placeholder="录音转写结果将显示在这里，也可直接口述或打字输入病情要点..."></textarea>
+      <span class="field-label">转写原文 / 拍照识别文本 / 病情要点</span>
+      <textarea id="rawNote" class="input-ctrl" rows="5" placeholder="录音转写或拍照识别的文字会自动追加到这里，核对后点击下方按钮整理成规范病历..."></textarea>
 
       <div id="voiceStatus" style="font-size:12px;color:var(--text-sub);margin-top:6px;min-height:18px;"></div>
 
-      <button id="voiceGenBtn" class="btn-ai-gen" onclick="generateEMR()">DeepSeek 生成规范病历并填入主框</button>
+      <button id="voiceGenBtn" class="btn-ai-gen" onclick="generateEMR()">AI 生成规范病历并填入主框</button>
     </div>
   </div>
 
-  <!-- ================= 弹窗 3：新增 / 编辑模板（支持 DeepSeek AI 生成） ================= -->
+  <!-- ================= 弹窗 3：新增 / 编辑模板（支持 AI 生成 + 拍照建模板） ================= -->
   <div class="mask" id="tplModal" onclick="maskClick(event,'tplModal')">
     <div class="sheet">
       <div class="sheet-head">
@@ -942,20 +1235,23 @@
         </div>
       </div>
 
-      <!-- 模板 DeepSeek 一键生成区 -->
+      <!-- 模板 AI 生成 + 拍照识图区 -->
       <div class="tpl-ai-box">
         <div class="tpl-ai-head">
-          <span>DeepSeek 一键生成模板内容</span>
-          <button class="btn-xs" style="background:transparent;color:var(--ai);padding:0;" onclick="openApiModal()">API 设置</button>
+          <span>AI 生成 / 拍照导入模板</span>
+          <button class="btn-xs" style="background:transparent;color:var(--ai);padding:0;" onclick="openApiModal()">模型与 API</button>
         </div>
         <div class="tpl-ai-row">
-          <input type="text" id="mTplAiPrompt" placeholder="补充要求（留空则直接按上方模板名称生成）" onkeydown="if(event.key==='Enter') generateTemplateWithAI()">
+          <input type="text" id="mTplAiPrompt" placeholder="补充要求，或点相机拍纸质模板..." onkeydown="if(event.key==='Enter') generateTemplateWithAI()">
+          <button id="mTplCamBtn" class="btn-cam-icon" title="拍照生成病历模板" onclick="triggerImageCapture('tpl')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
           <button id="mTplAiBtn" class="btn-ai-quick" style="padding:7px 11px;font-size:12px;" onclick="generateTemplateWithAI()">AI 生成</button>
         </div>
       </div>
 
       <span class="field-label">病历模板内容</span>
-      <textarea id="mTplText" class="input-ctrl" rows="6" placeholder="手动输入，或点击上方「AI 生成」由 DeepSeek 自动编写..."></textarea>
+      <textarea id="mTplText" class="input-ctrl" rows="6" placeholder="手动输入，或点击上方「AI 生成 / 相机拍照」自动编写..."></textarea>
       <div class="row" style="margin-top:14px;">
         <button class="btn-ghost" style="flex:1;" onclick="closeModal('tplModal')">取消</button>
         <button class="btn-send" style="flex:2;" onclick="saveTpl()">保存模板</button>
@@ -977,20 +1273,76 @@
     </div>
   </div>
 
-  <!-- ================= 弹窗 5：DeepSeek API 设置（置于顶层） ================= -->
+  <!-- ================= 弹窗 5：多模型与拍照 API 设置（置于顶层） ================= -->
   <div class="mask mask-top" id="apiModal" onclick="maskClick(event,'apiModal')">
     <div class="sheet">
       <div class="sheet-head">
-        <h3 class="sheet-title">DeepSeek API 设置</h3>
+        <h3 class="sheet-title">AI 模型与拍照识图 API</h3>
         <button class="btn-close" onclick="closeModal('apiModal')">×</button>
       </div>
-      <span class="field-label" style="margin-top:0;">DeepSeek API Key (sk-...)</span>
-      <input type="password" id="apiKeyInput" class="input-ctrl" placeholder="sk-...">
+
+      <span class="field-label" style="margin-top:0;">拍照识图引擎（二选一）</span>
+      <div class="grid-2" id="visionProviderGrid">
+        <button class="speed-btn" data-vp="gemini" onclick="selectVisionProvider('gemini')"><strong>Gemini 3.5 Flash Lite</strong><span>极速多模态识图</span></button>
+        <button class="speed-btn" data-vp="qwen" onclick="selectVisionProvider('qwen')"><strong>Qwen 3.8 Max</strong><span>中文医疗 OCR 强</span></button>
+      </div>
+
+      <span class="field-label">拍照录入默认输出模式</span>
+      <div class="grid-2" id="ocrModeGrid">
+        <button class="speed-btn" data-om="emr" onclick="selectOcrMode('emr')"><strong>整理为规范病历</strong><span>提炼检验数值与要点</span></button>
+        <button class="speed-btn" data-om="raw" onclick="selectOcrMode('raw')"><strong>原样提取文字</strong><span>逐字还原图片内容</span></button>
+      </div>
+
+      <span class="field-label">纯文本病历生成引擎</span>
+      <div class="speed-grid" id="textProviderGrid">
+        <button class="speed-btn" data-tp="deepseek" onclick="selectTextProvider('deepseek')"><strong>DeepSeek</strong><span>原默认模型</span></button>
+        <button class="speed-btn" data-tp="gemini" onclick="selectTextProvider('gemini')"><strong>Gemini 3.5</strong><span>Flash Lite</span></button>
+        <button class="speed-btn" data-tp="qwen" onclick="selectTextProvider('qwen')"><strong>Qwen 3.8</strong><span>Max 旗舰</span></button>
+      </div>
+
+      <div class="sub-panel">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">DeepSeek 接口（文本生成 & 语音转文字）</div>
+        <span class="field-label" style="margin-top:4px;">DeepSeek API Key (sk-...)</span>
+        <input type="password" id="apiKeyInput" class="input-ctrl" placeholder="sk-...">
+      </div>
+
+      <div class="sub-panel">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Gemini 3.5 Flash Lite 接口预留</div>
+        <span class="field-label" style="margin-top:4px;">Gemini API Key (AIza...)</span>
+        <input type="password" id="geminiKeyInput" class="input-ctrl" placeholder="AIza...">
+        <div class="row" style="margin-top:6px;">
+          <div style="flex:1;">
+            <span class="field-label" style="margin-top:2px;">模型 ID</span>
+            <input type="text" id="geminiModelInput" class="input-ctrl" placeholder="gemini-3.5-flash-lite">
+          </div>
+          <div style="flex:1;">
+            <span class="field-label" style="margin-top:2px;">接口地址 (Base URL)</span>
+            <input type="text" id="geminiBaseInput" class="input-ctrl" placeholder="https://generativelanguage.googleapis.com/v1beta">
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-panel">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Qwen 3.8 Max 接口预留（通义千问兼容接口）</div>
+        <span class="field-label" style="margin-top:4px;">Qwen / DashScope API Key (sk-...)</span>
+        <input type="password" id="qwenKeyInput" class="input-ctrl" placeholder="sk-...">
+        <div class="row" style="margin-top:6px;">
+          <div style="flex:1;">
+            <span class="field-label" style="margin-top:2px;">模型 ID</span>
+            <input type="text" id="qwenModelInput" class="input-ctrl" placeholder="qwen3.8-max">
+          </div>
+          <div style="flex:1;">
+            <span class="field-label" style="margin-top:2px;">接口地址 (Base URL)</span>
+            <input type="text" id="qwenBaseInput" class="input-ctrl" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1">
+          </div>
+        </div>
+      </div>
+
       <span class="field-label">病历生成系统提示词</span>
-      <textarea id="sysPromptInput" class="input-ctrl" rows="4"></textarea>
+      <textarea id="sysPromptInput" class="input-ctrl" rows="3"></textarea>
       <div class="row" style="margin-top:14px;">
         <button class="btn-ghost" style="flex:1;" onclick="closeModal('apiModal')">取消</button>
-        <button class="btn-send" style="flex:2;" onclick="saveApiCfg()">保存配置</button>
+        <button class="btn-send" style="flex:2;" onclick="saveApiCfg()">保存全部接口配置</button>
       </div>
     </div>
   </div>
@@ -1008,6 +1360,15 @@ const STORAGE_WUBI_IMPORT = 'emr_wubi_import_v1';
 const STORAGE_API = 'emr_api_v1';
 const STORAGE_PREFS = 'emr_prefs_v1';
 
+// 5 套豪华毛玻璃主题
+const THEMES = [
+  { id: 'aurora', name: '极光冰璃' },
+  { id: 'obsidian', name: '黑金尊享' },
+  { id: 'sapphire', name: '深海星曜' },
+  { id: 'champagne', name: '晨曦香槟' },
+  { id: 'emerald', name: '翡翠琉璃' }
+];
+
 const SCHEMES = [
   { id: 'ps_sendinput', short: 'PowerShell直灌', title: 'PowerShell 底层直灌（推荐）', desc: '0错字、不碰剪贴板，需允许 Win+R 且电脑处于英文状态' },
   { id: 'wubi', short: '86五笔直输', title: '86 五笔直输', desc: '模拟敲击五笔编码，电脑需切至 86 五笔中文状态' },
@@ -1020,6 +1381,7 @@ const SPEED_LABELS = { fast: '极速', normal: '标准', safe: '稳妥' };
 const wubiDict = new Map();
 let prefs = loadPrefs();
 let toastTimer = null;
+let imgCaptureTarget = 'main'; // 'main' | 'voice' | 'tpl'
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -1031,7 +1393,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
 }
 
 function setStatus(msg) {
@@ -1041,8 +1403,7 @@ function setStatus(msg) {
 }
 
 function updateCharCount() {
-  const len = document.getElementById('txt').value.length;
-  document.getElementById('charCount').textContent = len + ' 字';
+  document.getElementById('charCount').textContent = document.getElementById('txt').value.length + ' 字';
 }
 
 function clearTxt() {
@@ -1051,34 +1412,41 @@ function clearTxt() {
   setStatus('');
 }
 
-// ================= 偏好设置 =================
+// ================= 主题与偏好设置 =================
 function loadPrefs() {
   try {
     return Object.assign(
-      { mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace' },
+      { mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' },
       JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}')
     );
   } catch (e) {
-    return { mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace' };
+    return { mode: 'ps_sendinput', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' };
   }
 }
 function savePrefs() {
   localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
   renderSchemeUI();
 }
+function applyTheme(themeId) {
+  const valid = THEMES.find(t => t.id === themeId) || THEMES[0];
+  prefs.theme = valid.id;
+  document.documentElement.setAttribute('data-theme', valid.id);
+}
+function cycleTheme() {
+  const idx = THEMES.findIndex(t => t.id === prefs.theme);
+  const next = THEMES[(idx + 1) % THEMES.length];
+  applyTheme(next.id);
+  savePrefs();
+  showToast(`已切换主题 (${((idx + 1) % THEMES.length) + 1}/5)：${next.name}`);
+}
+
 function setInsertMode(mode) {
   prefs.insertMode = mode;
   savePrefs();
   showToast(mode === 'replace' ? '点击模板将替换输入框内容' : '点击模板将追加到输入框末尾');
 }
-function selectScheme(id) {
-  prefs.mode = id;
-  savePrefs();
-}
-function selectSpeed(sp) {
-  prefs.speed = sp;
-  savePrefs();
-}
+function selectScheme(id) { prefs.mode = id; savePrefs(); }
+function selectSpeed(sp) { prefs.speed = sp; savePrefs(); }
 function savePsInline() {
   prefs.psRunWait = parseInt(document.getElementById('psRunWait').value, 10) || 450;
   prefs.psBootWait = parseInt(document.getElementById('psBootWait').value, 10) || 1300;
@@ -1094,11 +1462,15 @@ function renderSchemeUI() {
   const cur = SCHEMES.find(s => s.id === prefs.mode) || SCHEMES[0];
   document.getElementById('activeSchemeBadge').textContent = `${cur.short} · ${SPEED_LABELS[prefs.speed] || '标准'}`;
 
+  const cfg = getApiCfg();
+  const tpName = cfg.textProvider === 'gemini' ? 'Gemini3.5' : (cfg.textProvider === 'qwen' ? 'Qwen3.8' : 'DeepSeek');
+  const vpName = cfg.visionProvider === 'qwen' ? 'Qwen识图' : 'Gemini识图';
+  document.getElementById('activeAiBadge').textContent = `${tpName} / ${vpName}`;
+
   document.getElementById('btnInsertReplace').classList.toggle('active', prefs.insertMode !== 'append');
   document.getElementById('btnInsertAppend').classList.toggle('active', prefs.insertMode === 'append');
 
-  const listEl = document.getElementById('schemeRadioList');
-  listEl.innerHTML = SCHEMES.map(s => `
+  document.getElementById('schemeRadioList').innerHTML = SCHEMES.map(s => `
     <div class="scheme-option ${s.id === prefs.mode ? 'active' : ''}" onclick="selectScheme('${s.id}')">
       <div>
         <div class="scheme-opt-title">${esc(s.title)}</div>
@@ -1142,11 +1514,8 @@ function buildWubiDict() {
 
 function parseAndSaveWubiBuffer(arrayBuffer) {
   let text = '';
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(arrayBuffer);
-  } catch (e) {
-    text = new TextDecoder('gbk').decode(arrayBuffer);
-  }
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(arrayBuffer); }
+  catch (e) { text = new TextDecoder('gbk').decode(arrayBuffer); }
   const lines = text.split(/\r?\n/);
   const mapObj = {};
   let cnt = 0, inYamlHeader = false;
@@ -1393,7 +1762,7 @@ async function sendText() {
       await new Promise(r => setTimeout(r, 20));
     }
     if (missing.length > 0) {
-      setStatus(`已发送！五笔未收录：${missing.join('')}（可在“方案”中切换 PowerShell 直灌）`);
+      setStatus(`已发送！五笔未收录：${missing.join('')}（可在“方案”切 PowerShell 直灌）`);
     } else if (mode === 'ps_sendinput') {
       setStatus('已发送，电脑正在通过底层直灌输出（期间勿碰键鼠）');
     } else {
@@ -1449,14 +1818,14 @@ function saveTree() {
   renderMgrView();
 }
 
-function fillTemplateToEditor(text, name) {
+function fillTextToMainEditor(text, tipName) {
   const box = document.getElementById('txt');
   if (prefs.insertMode === 'append' && box.value.trim().length > 0) {
     box.value = box.value.replace(/\s+$/, '') + '\n' + text;
-    showToast(`已追加「${name}」到输入框`);
+    showToast(tipName ? `已追加「${tipName}」到输入框` : '已追加到输入框');
   } else {
     box.value = text;
-    showToast(`已填入「${name}」，请核对后发送`);
+    showToast(tipName ? `已填入「${tipName}」，请核对后发送` : '已填入输入框，请核对后发送');
   }
   updateCharCount();
   box.scrollTop = box.scrollHeight;
@@ -1481,7 +1850,6 @@ function onSearchInput() {
   document.getElementById('searchClearBtn').classList.toggle('show', searchQuery.length > 0);
   renderMainTemplates();
 }
-
 function clearSearch() {
   document.getElementById('searchInput').value = '';
   searchQuery = '';
@@ -1529,7 +1897,7 @@ function renderMainTemplates() {
           <span class="tpl-card-badge path">${highlightText(m.catName + ' › ' + m.subName, searchQuery)}</span>
         </div>
         <div class="tpl-card-preview">${highlightText(m.item.text, searchQuery)}</div>`;
-      card.onclick = () => fillTemplateToEditor(m.item.text, m.item.name);
+      card.onclick = () => fillTextToMainEditor(m.item.text, m.item.name);
       listEl.appendChild(card);
     });
     return;
@@ -1573,7 +1941,7 @@ function renderMainTemplates() {
         <span class="tpl-card-badge">${item.text.length}字</span>
       </div>
       <div class="tpl-card-preview">${esc(item.text)}</div>`;
-    card.onclick = () => fillTemplateToEditor(item.text, item.name);
+    card.onclick = () => fillTextToMainEditor(item.text, item.name);
     listEl.appendChild(card);
   });
 }
@@ -1639,7 +2007,7 @@ function renderMgrView() {
     row.className = 'mgr-tpl-row';
     row.innerHTML = `
       <div style="flex:1;min-width:0;">
-        <div style="font-size:14px;font-weight:600;margin-bottom:3px;">${esc(t.name)}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;">${esc(t.name)}</div>
         <div class="tpl-card-preview">${esc(t.text)}</div>
       </div>
       <div class="row" style="flex-shrink:0;">
@@ -1726,7 +2094,7 @@ function delTpl(idx) {
   if (confirm('确定删除该模板？')) { tree[curCat].subs[curSub].items.splice(idx, 1); saveTree(); }
 }
 
-// ================= 弹窗通用控制 =================
+// ================= 弹窗控制与备份恢复 =================
 function openModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 function maskClick(e, id) { if (e.target.id === id) closeModal(id); }
@@ -1736,15 +2104,12 @@ function openSchemeModal() {
   renderSchemeUI();
   openModal('schemeModal');
 }
-function openVoiceModal() {
-  openModal('voiceModal');
-}
+function openVoiceModal() { openModal('voiceModal'); }
 function openBackupModal() {
   document.getElementById('restoreInput').value = '';
   openModal('backupModal');
 }
 
-// ================= 备份与恢复 =================
 function backupData() {
   const dump = JSON.stringify({ tree, customWubi: localStorage.getItem(STORAGE_WUBI_CUSTOM) || '' });
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1774,35 +2139,153 @@ function restoreData() {
   }
 }
 
-// ================= DeepSeek 统一调用（一键生成 / 模板生成 / 录音总结） =================
-const DEFAULT_SYS_PROMPT = '你是一名严谨的临床住院医师。请将以下医患对话或口述要点整理为规范、精炼的中文电子病历文本。仅输出纯文本病历，不要使用Markdown星号或井号，缺失信息留空或用正常表述，严禁编造检查数值。';
-const TEMPLATE_SYS_PROMPT = '你是一名严谨的临床住院医师。请根据给定的模板名称或要求，编写一份结构清晰、用词专业、可直接复用的中文电子病历标准模板。仅输出纯文本模板内容，不要使用Markdown星号、井号或前后解释说明；需要填写患者个体数据之处用【】或空白占位。';
+// ================= 多模型 AI 引擎（DeepSeek / Gemini 3.5 Flash Lite / Qwen 3.8 Max） =================
+const DEFAULT_SYS_PROMPT = '你是一名严谨的临床住院医师。请将以下医患对话、口述要点或图片信息整理为规范、精炼的中文电子病历文本。仅输出纯文本病历，不要使用Markdown星号或井号，严禁编造检查数值。';
+const TEMPLATE_SYS_PROMPT = '你是一名严谨的临床住院医师。请根据给定的模板名称、要求或参考图片，编写一份结构清晰、用词专业、可直接复用的中文电子病历标准模板。仅输出纯文本模板内容，不要使用Markdown星号、井号或前后解释说明；需要填写患者个体数据之处用【】占位。';
+const RAW_OCR_SYS_PROMPT = '你是一名精准的医学 OCR 文字录入助手。请忠实、完整地识别并提取图片中的全部中文、英文、医学符号和检查数值，保持清晰的行文顺序，仅输出纯文本，不要添加多余解释或 Markdown 格式。';
+
+let tempApiSel = { visionProvider: 'gemini', textProvider: 'deepseek', ocrMode: 'emr' };
 
 function getApiCfg() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_API) || '{}'); }
-  catch (e) { return {}; }
+  const defaults = {
+    key: '',
+    prompt: DEFAULT_SYS_PROMPT,
+    textProvider: 'deepseek',
+    visionProvider: 'gemini',
+    ocrMode: 'emr',
+    geminiKey: '',
+    geminiModel: 'gemini-3.5-flash-lite',
+    geminiBase: 'https://generativelanguage.googleapis.com/v1beta',
+    qwenKey: '',
+    qwenModel: 'qwen3.8-max',
+    qwenBase: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+  };
+  try { return Object.assign(defaults, JSON.parse(localStorage.getItem(STORAGE_API) || '{}')); }
+  catch (e) { return defaults; }
 }
+
+function renderApiModalSelections() {
+  document.querySelectorAll('#visionProviderGrid .speed-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.vp === tempApiSel.visionProvider);
+  });
+  document.querySelectorAll('#textProviderGrid .speed-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tp === tempApiSel.textProvider);
+  });
+  document.querySelectorAll('#ocrModeGrid .speed-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.om === tempApiSel.ocrMode);
+  });
+}
+function selectVisionProvider(vp) { tempApiSel.visionProvider = vp; renderApiModalSelections(); }
+function selectTextProvider(tp) { tempApiSel.textProvider = tp; renderApiModalSelections(); }
+function selectOcrMode(om) { tempApiSel.ocrMode = om; renderApiModalSelections(); }
 
 function openApiModal() {
   const cfg = getApiCfg();
+  tempApiSel = {
+    visionProvider: cfg.visionProvider || 'gemini',
+    textProvider: cfg.textProvider || 'deepseek',
+    ocrMode: cfg.ocrMode || 'emr'
+  };
   document.getElementById('apiKeyInput').value = cfg.key || '';
+  document.getElementById('geminiKeyInput').value = cfg.geminiKey || '';
+  document.getElementById('geminiModelInput').value = cfg.geminiModel || 'gemini-3.5-flash-lite';
+  document.getElementById('geminiBaseInput').value = cfg.geminiBase || 'https://generativelanguage.googleapis.com/v1beta';
+  document.getElementById('qwenKeyInput').value = cfg.qwenKey || '';
+  document.getElementById('qwenModelInput').value = cfg.qwenModel || 'qwen3.8-max';
+  document.getElementById('qwenBaseInput').value = cfg.qwenBase || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
   document.getElementById('sysPromptInput').value = cfg.prompt || DEFAULT_SYS_PROMPT;
+  renderApiModalSelections();
   openModal('apiModal');
 }
 
 function saveApiCfg() {
-  localStorage.setItem(STORAGE_API, JSON.stringify({
+  const next = {
     key: document.getElementById('apiKeyInput').value.trim(),
-    prompt: document.getElementById('sysPromptInput').value.trim() || DEFAULT_SYS_PROMPT
-  }));
+    prompt: document.getElementById('sysPromptInput').value.trim() || DEFAULT_SYS_PROMPT,
+    textProvider: tempApiSel.textProvider,
+    visionProvider: tempApiSel.visionProvider,
+    ocrMode: tempApiSel.ocrMode,
+    geminiKey: document.getElementById('geminiKeyInput').value.trim(),
+    geminiModel: document.getElementById('geminiModelInput').value.trim() || 'gemini-3.5-flash-lite',
+    geminiBase: (document.getElementById('geminiBaseInput').value.trim() || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
+    qwenKey: document.getElementById('qwenKeyInput').value.trim(),
+    qwenModel: document.getElementById('qwenModelInput').value.trim() || 'qwen3.8-max',
+    qwenBase: (document.getElementById('qwenBaseInput').value.trim() || 'https://dashscope.aliyuncs.com/compatible-mode/v1').replace(/\/+$/, '')
+  };
+  localStorage.setItem(STORAGE_API, JSON.stringify(next));
+  renderSchemeUI();
   closeModal('apiModal');
-  showToast('DeepSeek API 已保存');
+  showToast('AI 模型与接口配置已保存');
 }
 
-async function callDeepSeekChat(systemPrompt, userContent) {
+// 统一 AI 调用（自动路由 DeepSeek / Gemini 3.5 Flash Lite / Qwen 3.8 Max）
+async function callAI({ systemPrompt, userText, imageBase64 = null }) {
   const cfg = getApiCfg();
+  const provider = imageBase64 ? (cfg.visionProvider || 'gemini') : (cfg.textProvider || 'deepseek');
+
+  if (provider === 'gemini') {
+    if (!cfg.geminiKey) {
+      showToast('请先填入 Gemini 3.5 Flash Lite API Key');
+      openApiModal();
+      return null;
+    }
+    const base = (cfg.geminiBase || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
+    const model = cfg.geminiModel || 'gemini-3.5-flash-lite';
+    const url = `${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+    const parts = [];
+    if (userText) parts.push({ text: userText });
+    if (imageBase64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: imageBase64 } });
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Gemini 接口调用失败');
+    const out = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if (!out) throw new Error('Gemini 未返回有效文本');
+    return out;
+  }
+
+  if (provider === 'qwen') {
+    if (!cfg.qwenKey) {
+      showToast('请先填入 Qwen 3.8 Max API Key');
+      openApiModal();
+      return null;
+    }
+    const base = (cfg.qwenBase || 'https://dashscope.aliyuncs.com/compatible-mode/v1').replace(/\/+$/, '');
+    const model = cfg.qwenModel || 'qwen3.8-max';
+    const userContent = imageBase64
+      ? [
+          { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + imageBase64 } },
+          { type: 'text', text: userText || '请识别并整理图片中的医疗文字信息。' }
+        ]
+      : userText;
+
+    const res = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.qwenKey },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userContent }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || data.message || 'Qwen 接口调用失败');
+    const content = data.choices?.[0]?.message?.content;
+    return (Array.isArray(content) ? content.map(c => c.text || '').join('') : String(content || '')).trim();
+  }
+
+  // DeepSeek 纯文本通道
   if (!cfg.key) {
-    showToast('请先配置 DeepSeek API Key');
+    showToast('请先填入 DeepSeek API Key');
     openApiModal();
     return null;
   }
@@ -1813,7 +2296,7 @@ async function callDeepSeekChat(systemPrompt, userContent) {
       model: 'deepseek-chat',
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userContent }
+        { role: 'user', content: userText }
       ]
     })
   });
@@ -1822,56 +2305,160 @@ async function callDeepSeekChat(systemPrompt, userContent) {
   return data.choices[0].message.content.trim();
 }
 
+// ================= 图片压缩与全场景拍照文字录入 =================
+function compressImageToBase64(file, maxSide = 1600, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl.split(',')[1]);
+      } catch (e) { reject(e); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+    img.src = url;
+  });
+}
+
+function triggerImageCapture(target) {
+  imgCaptureTarget = target;
+  const input = document.getElementById('globalImgInput');
+  input.value = '';
+  input.click();
+}
+
+async function onImageSelected(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const cfg = getApiCfg();
+  const vpLabel = cfg.visionProvider === 'qwen' ? 'Qwen 3.8 Max' : 'Gemini 3.5 Flash Lite';
+
+  if (imgCaptureTarget === 'main') {
+    const req = document.getElementById('aiQuickInput').value.trim();
+    const camBtn = document.getElementById('aiQuickCamBtn');
+    const genBtn = document.getElementById('aiQuickBtn');
+    camBtn.disabled = true; genBtn.disabled = true;
+    setStatus(`正在通过 ${vpLabel} 识别图片文字...`);
+    try {
+      const b64 = await compressImageToBase64(file);
+      const sysPrompt = (cfg.ocrMode === 'raw' && !req) ? RAW_OCR_SYS_PROMPT : (cfg.prompt || DEFAULT_SYS_PROMPT);
+      const userPrompt = req
+        ? `请识别图片内容并严格按以下要求生成病历：${req}`
+        : (cfg.ocrMode === 'raw' ? '请逐字提取图片中的全部文字与数值。' : '请准确识别图片中的医疗信息、检验/检查报告数值，直接整理为规范病历文本。');
+      const result = await callAI({ systemPrompt: sysPrompt, userText: userPrompt, imageBase64: b64 });
+      if (result != null) {
+        fillTextToMainEditor(result, '拍照识别结果');
+        document.getElementById('aiQuickInput').value = '';
+        setStatus('');
+      } else {
+        setStatus('');
+      }
+    } catch (e) {
+      setStatus('识图失败：' + e.message);
+    } finally {
+      camBtn.disabled = false; genBtn.disabled = false;
+    }
+  } else if (imgCaptureTarget === 'voice') {
+    const camBtn = document.getElementById('voiceCamBtn');
+    camBtn.disabled = true;
+    setVoiceStatus(`正在通过 ${vpLabel} 识别图片文字...`);
+    try {
+      const b64 = await compressImageToBase64(file);
+      const result = await callAI({
+        systemPrompt: RAW_OCR_SYS_PROMPT,
+        userText: '请准确提取图片中的所有医疗文字、诊断和检验数值。',
+        imageBase64: b64
+      });
+      if (result != null) {
+        const box = document.getElementById('rawNote');
+        box.value = box.value.trim() ? (box.value.trim() + '\n' + result) : result;
+        setVoiceStatus('图片文字已提取，可点击下方按钮整理成规范病历');
+      } else {
+        setVoiceStatus('');
+      }
+    } catch (e) {
+      setVoiceStatus('识图失败：' + e.message);
+    } finally {
+      camBtn.disabled = false;
+    }
+  } else if (imgCaptureTarget === 'tpl') {
+    const name = document.getElementById('mTplName').value.trim();
+    const extra = document.getElementById('mTplAiPrompt').value.trim();
+    const camBtn = document.getElementById('mTplCamBtn');
+    const aiBtn = document.getElementById('mTplAiBtn');
+    camBtn.disabled = true; aiBtn.disabled = true;
+    showToast(`正在通过 ${vpLabel} 识别并生成模板...`);
+    try {
+      const b64 = await compressImageToBase64(file);
+      const userMsg = [
+        '请识别图片中的病历内容，将其转化为可直接复用的规范电子病历模板。',
+        name ? `模板名称：${name}` : '',
+        extra ? `补充要求：${extra}` : ''
+      ].filter(Boolean).join('\n');
+      const result = await callAI({ systemPrompt: TEMPLATE_SYS_PROMPT, userText: userMsg, imageBase64: b64 });
+      if (result != null) {
+        document.getElementById('mTplText').value = result;
+        showToast('已从图片生成模板，请核对后保存');
+      }
+    } catch (e) {
+      alert('识图生成失败：' + e.message);
+    } finally {
+      camBtn.disabled = false; aiBtn.disabled = false;
+    }
+  }
+}
+
 // 1. 搜索栏上方：AI 一键生成病历至主输入框
 async function aiQuickGenerate() {
   const inputEl = document.getElementById('aiQuickInput');
   const btn = document.getElementById('aiQuickBtn');
   const req = inputEl.value.trim();
-  if (!req) return showToast('请先输入简短病历要求');
+  if (!req) return showToast('请先输入简短要求，或点左侧相机拍照录入');
 
   const cfg = getApiCfg();
-  btn.disabled = true;
-  btn.textContent = '生成中...';
-  setStatus('DeepSeek 正在根据要求生成病历...');
+  btn.disabled = true; btn.textContent = '生成中...';
+  setStatus('AI 正在根据要求生成病历...');
   try {
-    const result = await callDeepSeekChat(cfg.prompt || DEFAULT_SYS_PROMPT, req);
+    const result = await callAI({ systemPrompt: cfg.prompt || DEFAULT_SYS_PROMPT, userText: req });
     if (result != null) {
-      const box = document.getElementById('txt');
-      if (prefs.insertMode === 'append' && box.value.trim().length > 0) {
-        box.value = box.value.replace(/\s+$/, '') + '\n' + result;
-      } else {
-        box.value = result;
-      }
-      updateCharCount();
+      fillTextToMainEditor(result, 'AI 生成病历');
       inputEl.value = '';
       setStatus('');
-      showToast('已生成至输入框，请核对后发送');
     } else {
       setStatus('');
     }
   } catch (e) {
     setStatus('生成失败：' + e.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'AI 生成';
+    btn.disabled = false; btn.textContent = 'AI 生成';
   }
 }
 
-// 2. 新增 / 编辑模板弹窗：DeepSeek 一键生成模板正文
+// 2. 新增/编辑模板弹窗：AI 一键生成模板正文
 async function generateTemplateWithAI() {
   const name = document.getElementById('mTplName').value.trim();
   const promptTxt = document.getElementById('mTplAiPrompt').value.trim();
-  if (!name && !promptTxt) return showToast('请先填写模板名称或输入生成要求');
+  if (!name && !promptTxt) return showToast('请先填写模板名称、输入要求或拍照');
 
   const userMsg = name && promptTxt
     ? `模板名称：${name}\n补充要求：${promptTxt}`
     : (promptTxt || `请为「${name}」编写一份临床规范病历模板`);
 
   const btn = document.getElementById('mTplAiBtn');
-  btn.disabled = true;
-  btn.textContent = '生成中...';
+  btn.disabled = true; btn.textContent = '生成中...';
   try {
-    const result = await callDeepSeekChat(TEMPLATE_SYS_PROMPT, userMsg);
+    const result = await callAI({ systemPrompt: TEMPLATE_SYS_PROMPT, userText: userMsg });
     if (result != null) {
       document.getElementById('mTplText').value = result;
       showToast('模板内容已生成，核对后点击保存');
@@ -1879,8 +2466,7 @@ async function generateTemplateWithAI() {
   } catch (e) {
     alert('生成失败：' + e.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'AI 生成';
+    btn.disabled = false; btn.textContent = 'AI 生成';
   }
 }
 
@@ -1893,7 +2479,7 @@ async function toggleRecord() {
   if (mediaRec && mediaRec.state === 'recording') {
     mediaRec.stop();
     btn.classList.remove('recording');
-    btn.textContent = '开始现场录音';
+    btn.textContent = '现场录音';
     return;
   }
   try {
@@ -1907,10 +2493,10 @@ async function toggleRecord() {
     };
     mediaRec.start();
     btn.classList.add('recording');
-    btn.textContent = '停止录音并转写';
+    btn.textContent = '停止录音';
     setVoiceStatus('正在录音中...');
   } catch (e) {
-    alert('无法直接调用麦克风，请用手机“语音备忘录”录音后点击「导入本地录音」');
+    alert('无法直接调用麦克风，请用手机“语音备忘录”录音后点击「导入录音」');
   }
 }
 
@@ -1918,7 +2504,7 @@ async function handleAudioFile(file) {
   if (!file) return;
   const cfg = getApiCfg();
   if (!cfg.key) {
-    showToast('请先配置 DeepSeek API Key');
+    showToast('语音转写需先配置 DeepSeek API Key');
     return openApiModal();
   }
   setVoiceStatus('正在转码并调用 DeepSeek 语音识别...');
@@ -1951,8 +2537,9 @@ async function handleAudioFile(file) {
       if (!res.ok) throw new Error(data.error?.message || 'ASR 失败');
       fullText += (data.text || '') + ' ';
     }
-    document.getElementById('rawNote').value = fullText.trim();
-    setVoiceStatus('转写完成，点击下方紫色按钮生成病历');
+    const box = document.getElementById('rawNote');
+    box.value = box.value.trim() ? (box.value.trim() + '\n' + fullText.trim()) : fullText.trim();
+    setVoiceStatus('转写完成，点击下方按钮生成规范病历');
   } catch (e) {
     setVoiceStatus('转写失败：' + e.message);
   }
@@ -1978,32 +2565,29 @@ function encodeWav(samples, sampleRate) {
 
 async function generateEMR() {
   const raw = document.getElementById('rawNote').value.trim();
-  if (!raw) return showToast('请先录音或输入病情要点');
+  if (!raw) return showToast('请先录音、拍照识字或输入病情要点');
   const cfg = getApiCfg();
   const btn = document.getElementById('voiceGenBtn');
-  btn.disabled = true;
-  btn.textContent = '正在生成...';
-  setVoiceStatus('DeepSeek 正在整理病历...');
+  btn.disabled = true; btn.textContent = '正在整理病历...';
+  setVoiceStatus('AI 正在生成规范病历...');
   try {
-    const result = await callDeepSeekChat(cfg.prompt || DEFAULT_SYS_PROMPT, raw);
+    const result = await callAI({ systemPrompt: cfg.prompt || DEFAULT_SYS_PROMPT, userText: raw });
     if (result != null) {
-      document.getElementById('txt').value = result;
-      updateCharCount();
+      fillTextToMainEditor(result, 'AI 整理病历');
       setVoiceStatus('');
       closeModal('voiceModal');
-      showToast('病历已填入主框，请核对后发送');
     } else {
       setVoiceStatus('');
     }
   } catch (e) {
     setVoiceStatus('生成失败：' + e.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'DeepSeek 生成规范病历并填入主框';
+    btn.disabled = false; btn.textContent = 'AI 生成规范病历并填入主框';
   }
 }
 
 // 初始化
+applyTheme(prefs.theme);
 buildWubiDict();
 renderSchemeUI();
 renderMainTemplates();
