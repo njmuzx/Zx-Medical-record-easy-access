@@ -139,14 +139,18 @@
   <!-- 五笔词库管理弹窗 -->
   <div class="mask" id="wubiModal">
     <div class="modal">
-      <h3>86五笔词库与生僻字扩展</h3>
-      <p style="font-size:13px;color:#666;margin:4px 0 8px;">已内置高频医疗与通用汉字。如遇未收录生僻字，可在下方补充“汉字=五笔码”，或直接导入电脑上的完整五笔码表(.txt)。</p>
-      <label>自定义补充映射（每行一条，如：骶=qey 或 膝=eswi）</label>
-      <textarea id="customWubiTxt" rows="4" placeholder="骶=qey&#10;踝=khjs"></textarea>
+      <h3>86五笔全量字库管理</h3>
+      <p style="font-size:13px;color:#666;margin:4px 0 8px;">将完整 86 五笔码表重命名为 <b>wubi86.txt</b> 放入与 index.html 相同的 GitHub 仓库目录，网页打开时会自动加载全部汉字并缓存；也可直接点下方按钮从手机文件导入（自动兼容 UTF-8 与 GBK 编码）。</p>
+      <div class="row">
+        <button class="btn-blue" style="flex:1" onclick="document.getElementById('wubiFileInput').click()">导入码表文件(.txt/.yaml)</button>
+        <button class="btn-blue" style="flex:1" onclick="reloadRepoWubi()">从同目录拉取 wubi86.txt</button>
+        <input type="file" id="wubiFileInput" accept=".txt,.yaml,.csv,.tsv" style="display:none" onchange="importWubiFile(this.files[0])">
+      </div>
+      <label>单字微调/生僻字补充（每行一条，如：骶=qey 或 髂=meak）</label>
+      <textarea id="customWubiTxt" rows="4" placeholder="骶=qey&#10;髂=meak"></textarea>
       <div class="row" style="margin-top:8px;">
-        <button class="btn-blue" style="flex:1" onclick="saveCustomWubi()">保存自定义词条</button>
-        <button class="btn-blue" style="flex:1" onclick="document.getElementById('wubiFileInput').click()">导入完整码表(.txt)</button>
-        <input type="file" id="wubiFileInput" accept=".txt,.csv,.tsv" style="display:none" onchange="importWubiFile(this.files[0])">
+        <button class="btn-blue" style="flex:2" onclick="saveCustomWubi()">保存补充词条</button>
+        <button class="btn-red" style="flex:1" onclick="clearImportedWubi()">重置词库</button>
       </div>
       <div class="row" style="margin-top:10px;">
         <button class="btn-clear" onclick="closeModal('wubiModal')">关闭</button>
@@ -174,8 +178,8 @@ const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
 const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
 let bleChar = null;
 
-// 内置高频医疗及通用86五笔字库
-const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:左右:多qqu:少itr:轻lcag:重tgjf:急qvn:缓xefc:稳tqvn:波ihcy:动fc:升taf:降btah:增fuj:减ui:偏wtna:低wqay:略ltkg:微tmgt:明显:未见:见mqb:及ey:与gngd:或akgd:伴ufh:呈kgg:现gmqn:为yly:因ldi:故tdty:拟xrn:行tfh:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:随bvep:诊ykw:复tjt:查sfg:嘱knty:患kkn:者ftjf:知tdk:情nge:同mgkd:意ujn:签twg:字pbf:日jjjj:月eeee:时jf:分wv:秒ittt:度yaci:毫ypem:米oy:厘dffd:升taf:克dq:千tfk:毫ypem:微tmgt:升taf:压dfi:搏rgef:次uqw:率yxif:饱qnqy:和tkg:度yaci:温ijl:体wsg:重tgjf:身tmd:高ymkf:营养:发ntu:育ycef:正常:步hiar:态dyi:推rwy:入ty:病ugmi:房ynv:卧hnhy:位wug:自thd:主ygd:被pu:动fc:强xkjy:迫rrp:表geg:情nge:痛uce:苦adff:焦虑:紧jcxi:张xtay:皮hci:肤emo:黏otni:膜eegj:色qcb:泽icfh:温ijl:度yaci:湿ijo:度yaci:弹xgy:性ntg:水iiii:肿ekhh:皮hci:疹uyw:出bm:血tld:点hkou:瘀ugwt:斑gygy:浅iigt:表geg:淋iss:巴cnhn:结xfk:头udi:颅pdmy:大d:小ihty:畸dsak:形gaeh:压dfi:痛uce:眼hhh:睑hewg:水iiii:肿ekhh:结xfk:膜eegj:苍awb:白rrrr:黄amwu:染ivs:巩amy:膜eegj:瞳hujf:孔bnn:等tfu:大d:等tfu:圆lkmi:对cf:光iqb:反rci:射tmdy:灵vou:敏txgt:迟fpny:钝qgb:消iieg:失rwi:耳bghg:廓ybbh:外qh:耳bghg:道uthp:分wv:泌intt:物trqr:乳ennn:突pwdu:压dfi:痛uce:听krh:力ltn:鼻thlj:外形:通cepk:畅jhnh:分泌:鼻thlj:窦pwfd:压dfi:痛uce:口kkkk:唇dfek:红xag:润ig:发ntu:绀xaf:苍awb:白rrrr:口kkkk:腔ppwa:黏otni:膜eegj:溃ikh:疡uagd:牙ahte:龈hve:出bm:血tld:舌tgd:质rfmi:红xag:苔ackf:薄aigf:白rrrr:黄amwu:腻emaf:咽kld:部ukbh:充ycq:血tld:扁ynma:桃siqn:体wsg:肿ekhh:大d:脓eey:性ntg:分wv:泌intt:物trqr:颈ca:部ukbh:对cf:称tqi:颈ca:静geqh:脉eyn:怒vcnu:张xtay:肝efh:颈ca:静geqh:脉eyn:回lkd:流iycq:征tghg:气rnb:管tpnn:居ndd:中khk:甲lhnh:状uqdy:腺eriy:肿ekhh:大d:胸eqqb:廓ybbh:对cf:称tqi:桶smy:状uqdy:胸eqqb:扁ynma:平guh:胸eqqb:鸡cqyg:胸eqqb:漏iyf:斗ufk:胸eqqb:肋eln:间ujd:隙bji:增fuj:宽paq:乳ennn:房ynv:对cf:称tqi:压dfi:痛uce:包qnv:块fnw:呼吸:运fci:动fc:两gmww:侧wmj:对cf:称tqi:语ykg:颤fjm:增强:减弱:叩kbh:诊ykw:清ige:音ujf:浊ijy:音ujf:实pud:音ujf:鼓fkuc:音ujf:过fpi:清ige:音ujf:肺egmh:下ghi:界lwj:移tqqu:动fc:度yaci:呼吸:音ujf:粗oeg:糙otfk:干fgh:啰klq:音ujf:湿ijo:啰klq:音ujf:胸eqqb:膜eegj:摩yssr:擦rpw:音ujf:心nyny:前uej:区aqi:隆btgg:起fhny:心nyny:尖iud:搏rgef:动fc:弥xqi:散aet:负mty:性ntg:震fde:颤fjm:心nyny:界lwj:扩ryt:大d:心nyny:率yxif:心nyny:律tvfh:齐yj:不i:齐yj:早jh:搏rgef:心nyny:音ujf:有e:力ltn:低wqay:钝qgb:分裂:杂vs:音ujf:收缩:期adwe:舒wfcu:张xtay:期adwe:吹ktwy:风mqi:样sud:隆btgg:隆btgg:样sud:叹kcy:气rnb:样sud:奔dfaj:马cnng:律tvfh:心nyny:包qnv:摩yssr:擦rpw:音ujf:周围:血tld:管tpnn:征tghg:毛tfn:细xlg:血tld:管tpnn:搏rgef:动fc:征tghg:水iiii:冲ukh:脉eyn:枪wcwn:击fmk:音ujf:腹etgt:部ukbh:外qh:形gaeh:平guh:坦fjg:膨efce:隆btgg:舟tei:状uqdy:腹etgt:壁nkuf:静geqh:脉eyn:曲ma:张xtay:胃elg:肠enr:型gajf:蠕jfdj:动fc:波ihcy:腹etgt:式aa:呼吸:腹etgt:软lqw:肌emn:紧jcxi:张xtay:压dfi:痛uce:反rci:跳khqi:痛uce:液iywy:波ihcy:震fde:颤fjm:振rde:水iiii:音ujf:腹部:包qnv:块fnw:肝efh:脏eyf:肋eln:下ghi:未fii:触qejy:及ey:剑wgij:突pwdu:下ghi:质rfmi:地fb:柔cbt:软lqw:中khk:等tfu:硬dgjq:表geg:面dmd:光iqb:滑iig:结xfk:节abj:压dfi:痛uce:胆eqgd:囊egke:未fii:触qejy:及ey:墨lfou:菲adjd:征tghg:脾ertf:脏eyf:肋eln:下ghi:未fii:触qejy:及ey:肾jc:脏eyf:双cc:肾jc:区aqi:无fqv:叩kbh:击fmk:痛uce:输lweg:尿nii:管tpnn:压dfi:痛uce:点hkou:膀eypy:胱eivq:区aqi:无fqv:隆btgg:起fhny:压dfi:痛uce:移动:性ntg:浊ijy:音ujf:肠enr:鸣kqyg:音ujf:正常:活跃:亢ymb:进fjp:减弱:消iieg:失rwi:气rnb:过fpi:水iiii:声fnnr:肛eyf:门uy:外qh:生tgd:殖gqgf:器kkdk:脊iwef:柱sygg:四lhng:肢efc:生理:弯yo:曲ma:侧wmj:弯yo:后rgkd:凸hgm:畸dsak:形gaeh:压dfi:痛uce:叩kbh:击fmk:痛uce:活itd:动fc:度yaci:四lhng:肢efc:关ug:节abj:红xag:肿ekhh:热rvy:痛uce:畸dsak:形gaeh:活itd:动fc:障bujj:碍bdgh:杵swtf:状uqdy:指rjg:趾khg:双cc:下ghi:肢efc:水iiii:肿ekhh:神经:系统:肌emn:力ltn:级xey:肌emn:张xtay:力ltn:浅iigt:感dgkn:觉ipmq:痛uce:觉ipmq:温ijl:度yaci:觉ipmq:触qejy:觉ipmq:深ipws:感dgkn:觉ipmq:位wug:置lfhf:觉ipmq:震fde:动fc:觉ipmq:角qej:膜eegj:反rci:射tmdy:腹etgt:壁nkuf:反rci:射tmdy:提rjgh:睾tffj:反rci:射tmdy:肱ecxy:二fgg:头udi:肌emn:反rci:射tmdy:肱ecxy:三dggg:头udi:肌emn:反rci:射tmdy:桡rsaq:骨mef:膜eegj:反rci:射tmdy:膝eswi:腱evfp:反rci:射tmdy:跟khve:腱evfp:反rci:射tmdy:病理:反rci:射tmdy:脑emhb:膜eegj:刺gmij:激rir:征tghg:颈ca:项admy:强xkjy:直fhh:克dq:氏qav:征tghg:布dmh:氏qav:征tghg:专fny:科tuf:检swg:查sfg:辅lgey:助egl:检swg:查sfg:血tld:常ipkh:规fwmq:尿nii:常ipkh:规fwmq:粪oyaw:常ipkh:规fwmq:生tgd:化wxn:全wg:套duy:肝efh:功aln:肾jc:功aln:电jnv:解qev:质rfmi:血tld:糖oyvk:血tld:脂exjg:凝uxth:血tld:功能:心nyny:电jnv:图ltui:超fhv:声fnnr:心nyny:动fc:图ltui:胸eqqb:部ukbh:平guh:片thgn:肺egmh:部ukbh:磁uguy:共awy:振rde:扫rvg:描ranl:核sryn:磁uguy:超fhv:声fnnr:检swg:查sfg:内mw:镜quqy:检swg:查sfg:病ugmi:理gjfg:活itd:检swg:初puh:步hiar:诊ykw:断ztrh:鉴qthg:别kbj:诊ykw:断ztrh:诊ykw:疗ybp:计yf:划jh:一g:级xey:护ryn:理gjfg:二fgg:级xey:护ryn:理gjfg:三dggg:级xey:护ryn:理gjfg:病ugmi:危qdb:病ugmi:重tgjf:陪ukg:护ryn:普uoj:食wyve:半ufk:流iycq:食wyve:流iycq:食wyve:禁ssfi:食wyve:水iiii:低wqay:盐fhld:低wqay:脂exjg:糖oyvk:尿nii:病ugmi:饮qnqw:食wyve:测imj:血tld:压dfi:测imj:血tld:糖oyvk:记yn:出bm:入ty:量jgjf:吸keyn:氧rnv:心nyny:电jnv:监jty:护ryn:静geqh:脉eyn:输lweg:液iywy:抗rym:感dgkn:染ivs:营apkk:养uyj:支fc:持rffy:对cf:症ughd:治ick:疗ybp:完pqb:善uduk:相sh:关ug:检swg:查sfg:请yge:相sh:关ug:科tuf:室pgcf:会wf:诊ykw:必nte:要svf:时jf:手rtg:术syi:治ick:疗ybp:向tmd:患kkn:者ftjf:及ey:家pge:属nty:交uq:代was:病ugmi:情nge:病ugmi:危qdb:重tgjf:通知:书nnhy:签twg:字pbf:为yly:盼hvb";
+// 内置高频医疗及通用86五笔基础字库（自动加载全量码表前提供基础保障）
+const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:少itr:波ihcy:升taf:降btah:增fuj:偏wtna:低wqay:略ltkg:微tmgt:见mqb:与gngd:或akgd:故tdty:拟xrn:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:月eeee:秒ittt:毫ypem:米oy:厘dffd:克dq:饱qnqy:温ijl:身tmd:态dyi:推rwy:入ty:房ynv:卧hnhy:被pu:苦adff:皮hci:肤emo:黏otni:色qcb:泽icfh:弹xgy:疹uyw:瘀ugwt:斑gygy:浅iigt:颅pdmy:畸dsak:形gaeh:眼hhh:睑hewg:苍awb:白rrrr:迟fpny:钝qgb:耳bghg:廓ybbh:道uthp:乳ennn:鼻thlj:通cepk:畅jhnh:溃ikh:疡uagd:牙ahte:龈hve:舌tgd:苔ackf:薄aigf:腻emaf:脓eey:称tqi:怒vcnu:回lkd:流iycq:桶smy:鸡cqyg:漏iyf:斗ufk:隙bji:宽paq:包qnv:块fnw:语ykg:颤fjm:鼓fkuc:摩yssr:擦rpw:尖iud:弥xqi:散aet:负mty:震fde:早jh:收nhh:缩xpw:舒wfcu:吹ktwy:叹kcy:奔dfaj:马cnng:冲ukh:枪wcwn:曲ma:胃elg:型gajf:蠕jfdj:式aa:振rde:脏eyf:剑wgij:柔cbt:硬dgjq:滑iig:胆eqgd:囊egke:墨lfou:菲adjd:输lweg:膀eypy:胱eivq:活itd:跃khtd:肛eyf:门uy:殖gqgf:器kkdk:弯yo:凸hgm:障bujj:碍bdgh:杵swtf:指rjg:趾khg:级xey:深ipws:角qej:睾tffj:肱ecxy:桡rsaq:膝eswi:跟khve:脑emhb:刺gmij:激rir:项admy:直fhh:氏qav:布dmh:粪oyaw:套duy:凝uxth:图ltui:超fhv:片thgn:磁uguy:共awy:扫rvg:描ranl:核sryn:镜quqy:鉴qthg:别kbj:危qdb:陪ukg:普uoj:禁ssfi:盐fhld:测imj:记yn:氧rnv:监jty:营apkk:养uyj:支fc:完pqb:请yge:必nte:交uq:代was:书nnhy:盼hvb:骶qey:髂meak:踝khjs:瘀ugwt";
 
 const wubiDict = new Map();
 const STORAGE_TREE = 'emr_tree_v2';
@@ -185,21 +189,21 @@ const STORAGE_API = 'emr_api_v1';
 
 function buildWubiDict() {
   wubiDict.clear();
-  // 1. 加载内置高频词库
+  // 1. 加载内置基础字库
   BASE_WUBI_RAW.split(':').forEach(item => {
     if (!item) return;
     const ch = item[0];
     const code = item.slice(1);
     if (ch && code) wubiDict.set(ch, code);
   });
-  // 2. 加载导入的完整码表
+  // 2. 加载完整导入字库
   try {
     const imp = JSON.parse(localStorage.getItem(STORAGE_WUBI_IMPORT) || 'null');
     if (imp && typeof imp === 'object') {
       for (const [k, v] of Object.entries(imp)) wubiDict.set(k, v);
     }
   } catch (e) {}
-  // 3. 加载用户自定义覆盖词条
+  // 3. 加载自定义微调覆盖词条
   const custom = localStorage.getItem(STORAGE_WUBI_CUSTOM) || '';
   custom.split(/\r?\n/).forEach(line => {
     const m = line.trim().match(/^([\u4e00-\u9fa5])\s*[=:\s]\s*([a-yA-Y]{1,4})$/);
@@ -208,13 +212,61 @@ function buildWubiDict() {
   document.getElementById('dictCount').textContent = wubiDict.size;
 }
 
+// 解析二进制文本缓冲区（自动识别 UTF-8 或 Windows GBK/ANSI 编码）
+function parseAndSaveWubiBuffer(arrayBuffer) {
+  let text = '';
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(arrayBuffer);
+  } catch (e) {
+    text = new TextDecoder('gbk').decode(arrayBuffer);
+  }
+  const lines = text.split(/\r?\n/);
+  const mapObj = {};
+  let cnt = 0;
+  let inYamlHeader = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line === '---') { inYamlHeader = true; continue; }
+    if (line === '...') { inYamlHeader = false; continue; }
+    if (inYamlHeader) continue;
+
+    // 兼容 "汉字 编码"、"编码 汉字"、"汉字=编码"、"汉字\t编码\t词频" 等常见码表格式
+    const parts = line.split(/[\s=,]+/);
+    if (parts.length >= 2) {
+      if (/^[\u4e00-\u9fa5]$/.test(parts[0]) && /^[a-yA-Y]{1,4}$/.test(parts[1])) {
+        if (!mapObj[parts[0]]) { mapObj[parts[0]] = parts[1].toLowerCase(); cnt++; }
+      } else if (/^[a-yA-Y]{1,4}$/.test(parts[0]) && /^[\u4e00-\u9fa5]$/.test(parts[1])) {
+        if (!mapObj[parts[1]]) { mapObj[parts[1]] = parts[0].toLowerCase(); cnt++; }
+      }
+    }
+  }
+  if (cnt > 0) {
+    localStorage.setItem(STORAGE_WUBI_IMPORT, JSON.stringify(mapObj));
+    buildWubiDict();
+  }
+  return cnt;
+}
+
+// 网页启动时自动检测并加载同目录的 wubi86.txt
+async function autoLoadRepoWubi() {
+  if (localStorage.getItem(STORAGE_WUBI_IMPORT)) return;
+  try {
+    const res = await fetch('./wubi86.txt');
+    if (!res.ok) return;
+    const buf = await res.arrayBuffer();
+    const cnt = parseAndSaveWubiBuffer(buf);
+    if (cnt > 0) setStatus(`已自动加载全量五笔字库 (${wubiDict.size} 字)`);
+  } catch (e) {}
+}
+
 // 中文标点转中文输入法下的对应英文键位
 const CN_PUNCT_MAP = {
   '，': ',', '。': '.', '；': ';', '：': ':', '？': '?', '！': '!',
   '（': '(', '）': ')', '、': '\\', '“': '"', '”': '"', '‘': "'", '’': "'"
 };
 
-// 将文本编码为 ESP32-S3 协议字节流
 function encodeForWubi(str) {
   const bytes = [];
   const missing = new Set();
@@ -231,8 +283,7 @@ function encodeForWubi(str) {
       const code = wubiDict.get(ch);
       if (code) {
         pushStr(code);
-        // 86五笔：不足4码需按空格上屏，4码自动上屏无需空格
-        if (code.length < 4) bytes.push(0x20);
+        if (code.length < 4) bytes.push(0x20); // 不足4码按空格上屏，4码自动上屏
       } else {
         missing.add(ch);
       }
@@ -241,18 +292,16 @@ function encodeForWubi(str) {
       pushStr(CN_PUNCT_MAP[ch]);
       i++;
     } else if (/[0-9./+-]/.test(ch)) {
-      // 数字与常见体征符号走小键盘通道(0x01前缀)，避开中文输入法拦截
-      bytes.push(0x01, ch.charCodeAt(0));
+      bytes.push(0x01, ch.charCodeAt(0)); // 数字与体征符号走小键盘通道
       i++;
     } else if (/[a-zA-Z]/.test(ch)) {
-      // 连续英文字母（如 BP, mmHg, CT）：输入完后按 Enter 在中文输入法下直接上屏英文
       let eng = '';
       while (i < str.length && /[a-zA-Z]/.test(str[i])) {
         eng += str[i];
         i++;
       }
       pushStr(eng);
-      bytes.push(0x0A); // Enter 直接上屏英文串
+      bytes.push(0x0A); // Enter 在中文输入法下直接上屏英文原串
     } else if (ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) <= 0x7E) {
       bytes.push(ch.charCodeAt(0));
       i++;
@@ -314,7 +363,7 @@ async function sendRaw(text) {
       await new Promise(r => setTimeout(r, 22));
     }
     if (missing.length > 0) {
-      setStatus(`已发送！注意未收录生僻字(${missing.join('')})，可在底部五笔词库补充`);
+      setStatus(`已发送！未收录生僻字(${missing.join('')})，可在底部词库导入全量码表`);
     } else {
       setStatus('已全部发送至电脑端敲入');
     }
@@ -354,7 +403,6 @@ function loadTree() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_TREE) || 'null');
     if (Array.isArray(saved) && saved.length > 0) return saved;
-    // 兼容迁移旧版模板
     const old = JSON.parse(localStorage.getItem('emr_templates_v1') || 'null');
     if (Array.isArray(old) && old.length > 0) {
       return [{ name: '常用模板', subs: [{ name: '默认分组', items: old }] }];
@@ -398,7 +446,6 @@ function renderAll() {
     grid.appendChild(b);
   });
 
-  // 管理视图渲染
   renderTabs('mgrCatTabs', tree, curCat, i => { curCat = i; curSub = 0; renderAll(); }, false);
   renderTabs('mgrSubTabs', subs, curSub, i => { curSub = i; renderAll(); }, true);
 
@@ -497,26 +544,29 @@ function importWubiFile(file) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    const lines = reader.result.split(/\r?\n/);
-    const mapObj = {};
-    let cnt = 0;
-    lines.forEach(line => {
-      // 兼容 "汉字 编码"、"编码 汉字"、"汉字=编码" 等常见码表格式
-      const parts = line.trim().split(/[\s=,]+/);
-      if (parts.length >= 2) {
-        if (/^[\u4e00-\u9fa5]$/.test(parts[0]) && /^[a-yA-Y]{1,4}$/.test(parts[1])) {
-          mapObj[parts[0]] = parts[1].toLowerCase(); cnt++;
-        } else if (/^[a-yA-Y]{1,4}$/.test(parts[0]) && /^[\u4e00-\u9fa5]$/.test(parts[1])) {
-          if (!mapObj[parts[1]]) { mapObj[parts[1]] = parts[0].toLowerCase(); cnt++; }
-        }
-      }
-    });
-    if (cnt === 0) return alert('未识别到有效单字五笔编码，请确认文件为 UTF-8 编码的文本码表');
-    localStorage.setItem(STORAGE_WUBI_IMPORT, JSON.stringify(mapObj));
-    buildWubiDict();
+    const cnt = parseAndSaveWubiBuffer(reader.result);
+    if (cnt === 0) return alert('未识别到有效单字五笔编码，请确认文件内容包含“汉字 编码”格式');
     alert(`成功导入 ${cnt} 个汉字编码！当前总词库 ${wubiDict.size} 字`);
   };
-  reader.readAsText(file, 'utf-8');
+  reader.readAsArrayBuffer(file);
+}
+async function reloadRepoWubi() {
+  try {
+    const res = await fetch('./wubi86.txt?t=' + Date.now());
+    if (!res.ok) return alert('同目录下未找到 wubi86.txt，请先将该文件上传至 GitHub 仓库');
+    const buf = await res.arrayBuffer();
+    const cnt = parseAndSaveWubiBuffer(buf);
+    alert(`拉取成功！共加载 ${cnt} 个单字编码，当前词库 ${wubiDict.size} 字`);
+  } catch (e) {
+    alert('拉取失败：' + e.message);
+  }
+}
+function clearImportedWubi() {
+  if (confirm('确定清空已导入的外部码表，仅保留内置基础字库吗？')) {
+    localStorage.removeItem(STORAGE_WUBI_IMPORT);
+    buildWubiDict();
+    alert('已重置为基础字库 (' + wubiDict.size + ' 字)');
+  }
 }
 
 // ================= DeepSeek ASR 与病历生成 =================
@@ -655,6 +705,7 @@ function backupData() {
 
 buildWubiDict();
 renderAll();
+autoLoadRepoWubi();
 </script>
 </body>
 </html>
