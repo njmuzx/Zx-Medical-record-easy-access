@@ -587,15 +587,74 @@
   }
 
   .speed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .speed-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .speed-btn {
-    flex-direction: column; gap: 2px; padding: 9px 6px; border-radius: 11px;
+    flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 11px;
     border: 1.5px solid var(--glass-edge); background: var(--glass-soft); color: var(--text);
   }
-  .speed-btn strong { font-size: 13px; }
-  .speed-btn span { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .speed-btn strong { font-size: 12px; }
+  .speed-btn span { font-size: 10px; color: var(--text-muted); font-weight: 400; }
   .speed-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .speed-btn.active span { color: var(--accent); opacity: 0.85; }
+
+  /* 手动打字间隔微调控件 */
+  .delay-box {
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .delay-ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .delay-step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--chip-bg);
+    color: var(--text);
+    border: 1px solid var(--glass-edge);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .delay-slider {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+    height: 6px;
+    cursor: pointer;
+  }
+  .delay-num-wrap {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--input-bg);
+    border: 1px solid var(--glass-edge);
+    border-radius: 10px;
+    padding: 0 8px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+  .delay-num-wrap input {
+    width: 44px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+    padding: 0;
+  }
+  .delay-num-wrap span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
   .sub-panel {
     background: var(--glass-soft); border: 1px solid var(--glass-edge);
@@ -744,11 +803,11 @@
     </div>
   </div>
 
-  <!-- ================= 弹窗 1：方案、速度与内码配置 ================= -->
+  <!-- ================= 弹窗 1：方案、手动打字间隔与内码配置 ================= -->
   <div class="mask" id="schemeModal" onclick="maskClick(event,'schemeModal')">
     <div class="sheet">
       <div class="sheet-head">
-        <h3 class="sheet-title">输入方案与速度</h3>
+        <h3 class="sheet-title">输入方案与打字间隔</h3>
         <div class="row">
           <button class="btn-xs btn-soft-ai" onclick="openApiModal()">AI 模型与接口</button>
           <button class="btn-close" onclick="closeModal('schemeModal')">×</button>
@@ -758,14 +817,27 @@
       <span class="field-label" style="margin-top:0;">选择发送协议</span>
       <div id="schemeRadioList"></div>
 
-      <span class="field-label">打字速度（按键间隔）</span>
-      <div class="speed-grid" id="speedGrid">
-        <button class="speed-btn" data-speed="fast" onclick="selectSpeed('fast')"><strong>极速</strong><span>4-5ms / 现代电脑</span></button>
-        <button class="speed-btn" data-speed="normal" onclick="selectSpeed('normal')"><strong>标准</strong><span>7-8ms / 推荐均衡</span></button>
-        <button class="speed-btn" data-speed="safe" onclick="selectSpeed('safe')"><strong>稳妥</strong><span>14ms / 老旧终端</span></button>
+      <span class="field-label">手动调节打字间隔（按键按下与抬起延时，越大越稳）</span>
+      <div class="delay-box">
+        <div class="speed-grid-4" id="delayPresetGrid">
+          <button class="speed-btn" data-ms="6" onclick="setDelayMs(6)"><strong>极速</strong><span>6ms</span></button>
+          <button class="speed-btn" data-ms="14" onclick="setDelayMs(14)"><strong>标准</strong><span>14ms</span></button>
+          <button class="speed-btn" data-ms="25" onclick="setDelayMs(25)"><strong>稳妥</strong><span>25ms</span></button>
+          <button class="speed-btn" data-ms="40" onclick="setDelayMs(40)"><strong>慢速</strong><span>40ms</span></button>
+        </div>
+        <div class="delay-ctrl-row">
+          <button class="delay-step-btn" onclick="stepDelayMs(-2)" title="减少2ms">-2</button>
+          <input type="range" id="delaySlider" class="delay-slider" min="2" max="200" step="1" oninput="onDelaySlider(this.value)">
+          <button class="delay-step-btn" onclick="stepDelayMs(2)" title="增加2ms">+2</button>
+          <div class="delay-num-wrap">
+            <input type="number" id="delayNumInput" min="2" max="200" step="1" onchange="onDelayInput(this.value)">
+            <span>ms</span>
+          </div>
+        </div>
+        <div id="delayHint" style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.4;"></div>
       </div>
 
-      <!-- 搜狗自定义短语内码专属面板（全兼容 IE/360/Edge/Chrome + 免下载文本框） -->
+      <!-- 搜狗自定义短语内码专属面板 -->
       <div id="sogouSettingsBox" class="sub-panel">
         <div style="font-size:13px;font-weight:700;margin-bottom:6px;">搜狗内码离线初始化（免联网/免U盘，每台电脑仅做一次）</div>
         <div style="font-size:12px;color:var(--text-sub);line-height:1.55;margin-bottom:8px;">
@@ -1012,7 +1084,6 @@ const SCHEMES = [
   { id: 'base64', short: 'Base64解码', title: 'Base64 离线网页解码', desc: '需配合电脑本地 decode.html 复制粘贴（英文状态）' },
   { id: 'ascii', short: '纯英文直输', title: '纯英文 / 数字直输', desc: '直接输出标准英文、数字与标点符号' }
 ];
-const SPEED_LABELS = { fast: '极速', normal: '标准', safe: '稳妥' };
 
 const wubiDict = new Map();
 let prefs = loadPrefs();
@@ -1047,12 +1118,16 @@ function clearTxt() {
 // ================= 主题与偏好设置 =================
 function loadPrefs() {
   try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}');
+    if (typeof raw.customDelay !== 'number') {
+      raw.customDelay = raw.speed === 'fast' ? 6 : (raw.speed === 'safe' ? 22 : 14);
+    }
     return Object.assign(
-      { mode: 'sogou_code', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' },
-      JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}')
+      { mode: 'sogou_code', customDelay: 14, psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' },
+      raw
     );
   } catch (e) {
-    return { mode: 'sogou_code', speed: 'normal', psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' };
+    return { mode: 'sogou_code', customDelay: 14, psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' };
   }
 }
 function savePrefs() {
@@ -1078,21 +1153,58 @@ function setInsertMode(mode) {
   showToast(mode === 'replace' ? '点击模板将替换输入框内容' : '点击模板将追加到输入框末尾');
 }
 function selectScheme(id) { prefs.mode = id; savePrefs(); }
-function selectSpeed(sp) { prefs.speed = sp; savePrefs(); }
+
+// 手动调节打字间隔 (2ms ~ 200ms)
+function clampDelay(ms) {
+  const n = parseInt(ms, 10);
+  if (isNaN(n)) return 14;
+  return Math.max(2, Math.min(200, n));
+}
+function setDelayMs(ms) {
+  prefs.customDelay = clampDelay(ms);
+  savePrefs();
+}
+function stepDelayMs(delta) {
+  setDelayMs((prefs.customDelay || 14) + delta);
+}
+function onDelaySlider(val) {
+  prefs.customDelay = clampDelay(val);
+  document.getElementById('delayNumInput').value = prefs.customDelay;
+  updateDelayHint();
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+  const cur = SCHEMES.find(s => s.id === prefs.mode) || SCHEMES[0];
+  document.getElementById('activeSchemeBadge').textContent = `${cur.short} · ${prefs.customDelay}ms`;
+  document.querySelectorAll('#delayPresetGrid .speed-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.ms, 10) === prefs.customDelay);
+  });
+}
+function onDelayInput(val) {
+  setDelayMs(val);
+}
+function getKeyDelayMs() {
+  return clampDelay(prefs.customDelay);
+}
+function updateDelayHint() {
+  const d = getKeyDelayMs();
+  const hint = document.getElementById('delayHint');
+  if (!hint) return;
+  if (d > 50) {
+    hint.innerHTML = `当前每键按下/抬起各延时 <b>${d}ms</b>（单键 ${d * 2}ms）。<span style="color:var(--accent)">提示：当前固件上限为 50ms，如需 &gt;50ms 生效请按说明放宽固件上限。</span>`;
+  } else {
+    hint.textContent = `当前每键按下/抬起各延时 ${d}ms（单键耗时 ${d * 2}ms），漏字或串码时可适当调大。`;
+  }
+}
+
 function savePsInline() {
   prefs.psRunWait = parseInt(document.getElementById('psRunWait').value, 10) || 450;
   prefs.psBootWait = parseInt(document.getElementById('psBootWait').value, 10) || 1300;
   savePrefs();
 }
-function getKeyDelayMs(mode) {
-  if (prefs.speed === 'fast') return mode === 'wubi' ? 8 : (mode === 'sogou_code' ? 5 : 4);
-  if (prefs.speed === 'safe') return mode === 'wubi' ? 16 : 14;
-  return mode === 'wubi' ? 12 : (mode === 'sogou_code' ? 8 : 6);
-}
 
 function renderSchemeUI() {
   const cur = SCHEMES.find(s => s.id === prefs.mode) || SCHEMES[0];
-  document.getElementById('activeSchemeBadge').textContent = `${cur.short} · ${SPEED_LABELS[prefs.speed] || '标准'}`;
+  const d = getKeyDelayMs();
+  document.getElementById('activeSchemeBadge').textContent = `${cur.short} · ${d}ms`;
 
   const cfg = getApiCfg();
   const tpName = cfg.textProvider === 'gemini' ? 'Gemini3.5' : (cfg.textProvider === 'qwen' ? 'Qwen3.8' : 'DeepSeek');
@@ -1112,9 +1224,12 @@ function renderSchemeUI() {
     </div>
   `).join('');
 
-  document.querySelectorAll('#speedGrid .speed-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.speed === prefs.speed);
+  document.querySelectorAll('#delayPresetGrid .speed-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.ms, 10) === d);
   });
+  document.getElementById('delaySlider').value = d;
+  document.getElementById('delayNumInput').value = d;
+  updateDelayHint();
 
   document.getElementById('sogouSettingsBox').style.display = prefs.mode === 'sogou_code' ? 'block' : 'none';
   document.getElementById('psSettingsBox').style.display = prefs.mode === 'ps_sendinput' ? 'block' : 'none';
@@ -1155,7 +1270,7 @@ async function sendSogouGenToPC() {
   if (!confirm('请确认医院电脑已打开空白记事本、光标在编辑框内且处于【英文输入状态】（CapsLock熄灭）。确认开始自动敲入全兼容生成器？')) return;
   closeModal('schemeModal');
   const htmlStr = buildSogouGenHtml();
-  const bytes = [0x06, 15]; // 15ms 稳妥间隔防止老旧终端漏字符
+  const bytes = [0x06, getKeyDelayMs()];
   pushAscii(bytes, htmlStr);
   await writeBlePayload(new Uint8Array(bytes), '全兼容生成器敲入完成！请另存为桌面 sogou_gen.html 并双击打开');
 }
@@ -1277,7 +1392,7 @@ function strToBase64(str) {
 
 // 搜狗自定义短语内码直输（全字符纯小写字母 + 空格，零重码、零错字、不依赖小键盘或标点状态）
 function encodeForSogouCode(str) {
-  const bytes = [0x06, getKeyDelayMs('sogou_code')];
+  const bytes = [0x06, getKeyDelayMs()];
   const missing = new Set();
   for (const ch of str) {
     if (ch === '\r') continue;
@@ -1301,7 +1416,7 @@ function encodeForSogouCode(str) {
 
 function encodeForPsSendInput(str) {
   const bytes = [];
-  const delayMs = getKeyDelayMs('ps_sendinput');
+  const delayMs = getKeyDelayMs();
   const runWaitUnits = Math.min(250, Math.max(20, Math.round((prefs.psRunWait || 450) / 10)));
   const bootWaitUnits = Math.min(250, Math.max(50, Math.round((prefs.psBootWait || 1300) / 10)));
 
@@ -1339,7 +1454,7 @@ const CN_PUNCT_MAP = {
   '（': '(', '）': ')', '、': '\\', '“': '"', '”': '"', '‘': "'", '’': "'"
 };
 function encodeForWubi(str) {
-  const bytes = [0x06, getKeyDelayMs('wubi')];
+  const bytes = [0x06, getKeyDelayMs()];
   const missing = new Set();
   let i = 0;
   while (i < str.length) {
@@ -1375,7 +1490,7 @@ function encodeForWubi(str) {
 }
 
 function encodeForAltX(str) {
-  const bytes = [0x06, getKeyDelayMs('alt_x')];
+  const bytes = [0x06, getKeyDelayMs()];
   let prevWasHex = false;
   for (const ch of str) {
     if (ch === '\r') continue;
@@ -1397,13 +1512,13 @@ function encodeForAltX(str) {
 }
 
 function encodeForBase64(str) {
-  const bytes = [0x06, getKeyDelayMs('base64')];
+  const bytes = [0x06, getKeyDelayMs()];
   pushAscii(bytes, strToBase64(str) + '\n');
   return { payload: new Uint8Array(bytes), missing: [] };
 }
 
 function encodeForAscii(str) {
-  const bytes = [0x06, getKeyDelayMs('ascii')];
+  const bytes = [0x06, getKeyDelayMs()];
   for (let i = 0; i < str.length; i++) {
     const c = str.charCodeAt(i);
     if (c === 10 || c === 9 || (c >= 32 && c <= 126)) bytes.push(c);
