@@ -513,7 +513,7 @@
   .ble-pill.ok { background: var(--success-soft); color: var(--success-text); border-color: rgba(16, 185, 129, 0.32); }
   .ble-pill.ok .dot { opacity: 1; background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
 
-  /* ================= 顶部语音浮动结果弹窗（说话后显示于上方，右下角一键发送） ================= */
+  /* ================= 顶部语音浮动结果弹窗 ================= */
   .voice-float-card {
     position: fixed;
     top: 56px;
@@ -543,7 +543,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .vf-status {
     display: inline-flex;
@@ -564,6 +564,18 @@
   }
   .voice-float-card.listening .vf-pulse { display: inline-block; }
   .voice-float-card.listening .vf-status { color: var(--danger); }
+  .vf-main-preview {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .vf-textarea {
     width: 100%;
     min-height: 82px;
@@ -700,7 +712,6 @@
   }
   .status-line.show { display: block; }
 
-  /* 上半屏 AI 一键生成 + 搜索栏 */
   .ai-quick-bar {
     display: flex; align-items: center; gap: 6px;
     background: var(--glass);
@@ -809,7 +820,7 @@
   mark { background: var(--mark-bg); color: var(--text); border-radius: 4px; padding: 0 2px; }
   .empty-state { text-align: center; padding: 24px 16px; color: var(--text-muted); font-size: 13px; }
 
-  /* ================= 底部人体工程学拇指热区悬浮坞：[病例输入] [触控鼠标] [麦克风] ================= */
+  /* ================= 底部人体工程学拇指热区悬浮坞 ================= */
   .thumb-dock {
     position: fixed;
     left: 50%;
@@ -865,7 +876,6 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-    position: relative;
   }
   .dock-mic-btn.recording {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
@@ -884,7 +894,6 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 独立全屏容器（目录管理 / 触控板） */
   .screen {
     position: fixed; inset: 0; z-index: 80; background: var(--bg-base);
     transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -926,7 +935,7 @@
   .btn-soft-red { background: var(--danger-soft); color: var(--danger); }
   .btn-soft-gray { background: var(--chip-bg); color: var(--text-sub); }
 
-  /* ================= 无线触控板工作区（与底部悬浮坞无缝衔接） ================= */
+  /* ================= 无线触控板工作区 ================= */
   #mouseScreen {
     z-index: 55;
     overflow: hidden;
@@ -1206,9 +1215,10 @@
         <button class="btn-close" style="width:24px;height:24px;font-size:14px;" onclick="closeVoiceFloat()">×</button>
       </div>
     </div>
+    <div id="vfMainPreview" class="vf-main-preview">主框当前为空</div>
     <textarea id="vfText" class="vf-textarea" placeholder="语音转写文字将实时显示在此，可直接修改后点右下角发送..."></textarea>
     <div class="vf-footer">
-      <button class="btn-xs btn-soft-gray" onclick="copyVoiceToMainBox()">填入下方主框</button>
+      <button class="btn-xs btn-soft-blue" onclick="replaceMainBoxFromVoice()">覆盖填入主框</button>
       <div class="vf-actions-right">
         <button class="btn-xs btn-soft-gray" onclick="document.getElementById('vfText').value=''">清空</button>
         <button id="vfSendBtn" class="btn-vf-send" onclick="sendVoiceFloatText()">
@@ -1263,7 +1273,7 @@
           </div>
           <span id="charCount">0 字</span>
         </div>
-        <textarea id="txt" placeholder="点击上方模板填入、按住右下角麦克风说话或直接输入..." oninput="updateCharCount()" onfocus="onTxtFocus()" onblur="onTxtBlur()"></textarea>
+        <textarea id="txt" placeholder="点击上方模板填入、按住右下角麦克风说话或直接输入..." oninput="updateCharCount();refreshVoiceMainPreview()" onfocus="onTxtFocus()" onblur="onTxtBlur()"></textarea>
         <div class="editor-footer">
           <button class="btn-ghost" onclick="clearTxt()">清空</button>
           <button class="btn-ghost" onclick="saveCurrentAsTemplate()">存为模板</button>
@@ -1668,15 +1678,14 @@ let isSending = false;
 let abortSending = false;
 let activeWorkspace = 'input'; // 'input' | 'mouse'
 
-// ================= 双引擎触感反馈 (Haptics: Android Vibration + iOS Safari/Bluefy Switch Haptic) =================
-function triggerHaptic(style = 'light') {
+// ================= 双引擎触感反馈 (Haptics) =================
+function triggerHaptic(style = 'tap') {
   try {
     if (navigator.vibrate) {
       if (style === 'start') navigator.vibrate(22);
       else if (style === 'end') navigator.vibrate([14, 32, 18]);
       else navigator.vibrate(14);
     }
-    // iOS 17.4+ 原生 <input type="checkbox" switch> 微触感引擎
     const lbl = document.createElement('label');
     lbl.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
     const inp = document.createElement('input');
@@ -1760,6 +1769,7 @@ function updateCharCount() {
 function clearTxt() {
   document.getElementById('txt').value = '';
   updateCharCount();
+  refreshVoiceMainPreview();
   setStatus('');
 }
 function updateSendingUI() {
@@ -1828,7 +1838,20 @@ let dockMediaRec = null;
 let dockAudioChunks = [];
 let dockAudioStream = null;
 
+function refreshVoiceMainPreview() {
+  const prevEl = document.getElementById('vfMainPreview');
+  if (!prevEl) return;
+  const curVal = document.getElementById('txt').value.trim();
+  if (!curVal) {
+    prevEl.textContent = '主框当前为空（填入将直接覆盖）';
+  } else {
+    const snippet = curVal.replace(/\s+/g, ' ').slice(0, 26);
+    prevEl.textContent = `主框原有 ${curVal.length} 字（点击填入将覆盖）：${snippet}${curVal.length > 26 ? '…' : ''}`;
+  }
+}
+
 function openVoiceFloat(listening, statusMsg) {
+  refreshVoiceMainPreview();
   const card = document.getElementById('voiceFloatCard');
   card.classList.add('show');
   card.classList.toggle('listening', !!listening);
@@ -1838,11 +1861,22 @@ function closeVoiceFloat() {
   const card = document.getElementById('voiceFloatCard');
   card.classList.remove('show', 'listening');
 }
-function copyVoiceToMainBox() {
+
+// 覆盖填入下方主框（非默认续写；若主框已有内容则提示确认，避免误丢原内容）
+function replaceMainBoxFromVoice() {
   const val = document.getElementById('vfText').value.trim();
   if (!val) return showToast('悬浮框暂无文字');
-  fillTextToMainEditor(val, '语音识别文本');
+  const box = document.getElementById('txt');
+  if (box.value.trim().length > 0) {
+    const preview = box.value.trim().replace(/\s+/g, ' ').slice(0, 20);
+    if (!confirm(`下方主框已有内容（“${preview}…”），确定用语音文字覆盖替换吗？`)) return;
+  }
+  box.value = val;
+  updateCharCount();
+  refreshVoiceMainPreview();
+  box.scrollTop = box.scrollHeight;
   closeVoiceFloat();
+  showToast('已覆盖填入下方主框');
 }
 
 async function sendVoiceFloatText() {
@@ -1918,7 +1952,6 @@ async function startDockVoiceCapture() {
     }
   }
 
-  // 同步开启麦克风录音，若浏览器不支持实时识别（如 iOS Bluefy）则自动无缝走 DeepSeek ASR 兜底
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
       dockAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2016,7 +2049,6 @@ async function transcribeChunksToFloat(blob) {
 
 function initDockMicEvents() {
   const mic = document.getElementById('dockMicBtn');
-  // 支持触摸按住说话 -> 松开结束（若轻点一下 <260ms 则切换为点按模式，再点一下结束）
   mic.addEventListener('touchstart', e => {
     e.preventDefault();
     if (dockMicActive) {
@@ -2038,7 +2070,6 @@ function initDockMicEvents() {
     if (dockMicActive) stopDockVoiceCapture();
   }, { passive: false });
 
-  // 兼容桌面鼠标按住/点击测试
   mic.addEventListener('mousedown', e => {
     if ('ontouchstart' in window) return;
     e.preventDefault();
@@ -2923,6 +2954,7 @@ function fillTextToMainEditor(text, tipName) {
     showToast(tipName ? `已填入「${tipName}」，请核对后发送` : '已填入下方输入框，请核对后发送');
   }
   updateCharCount();
+  refreshVoiceMainPreview();
   box.scrollTop = box.scrollHeight;
 }
 function saveCurrentAsTemplate() {
@@ -3636,6 +3668,7 @@ renderSchemeUI();
 renderMouseSettingsUI();
 renderMainTemplates();
 updateCharCount();
+refreshVoiceMainPreview();
 initTouchpadEvents();
 initDockMicEvents();
 autoLoadRepoWubi();
