@@ -33,7 +33,7 @@
     --success-soft: rgba(16, 185, 129, 0.16);
     --success-text: #047857;
     --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.14);
+    --danger-soft: rgba(239, 68, 68, 0.13);
     --input-bg: rgba(255, 255, 255, 0.62);
     --chip-bg: rgba(255, 255, 255, 0.52);
     --chip-active-bg: #0f172a;
@@ -235,7 +235,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease, border-color 0.2s ease;
   }
   button:active:not(:disabled) { transform: scale(0.96); }
@@ -250,25 +250,25 @@
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     border-bottom: 1px solid var(--glass-border);
-    padding: 10px 14px;
+    padding: 9px 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 4px;
   }
-  .header-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .header-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .brand-switch {
     background: transparent;
     color: var(--text);
-    padding: 3px 6px 3px 2px;
+    padding: 3px 4px 3px 2px;
     border-radius: 10px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px;
     white-space: nowrap;
   }
   .theme-dot {
-    width: 10px; height: 10px; border-radius: 50%;
+    width: 9px; height: 9px; border-radius: 50%;
     background: var(--theme-dot);
     box-shadow: 0 0 8px var(--orb-1);
     flex-shrink: 0;
@@ -280,13 +280,14 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
-    padding: 5px 10px;
-    font-size: 12px;
+    padding: 5px 8px;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
   .hdr-btn.voice { color: var(--ai); background: var(--ai-soft); border-color: var(--glass-border); }
+  .hdr-btn.mouse { color: var(--accent); background: var(--accent-soft); border-color: var(--glass-border); }
   .ble-pill {
     background: var(--glass-strong);
     color: var(--text-sub);
@@ -294,8 +295,8 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
-    padding: 5px 10px;
-    font-size: 12px;
+    padding: 5px 9px;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
@@ -329,14 +330,14 @@
   }
   .ai-tag { color: var(--ai); background: var(--ai-soft); }
   #txt {
-    width: 100%; height: 150px; border: none; outline: none; resize: none;
+    width: 100%; height: 146px; border: none; outline: none; resize: none;
     padding: 10px 15px; font-size: 16px; line-height: 1.6;
     color: var(--text); background: transparent; font-family: inherit;
   }
   #txt::placeholder { color: var(--text-muted); font-size: 14px; }
   .editor-footer {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 10px 12px; background: var(--glass-soft);
+    gap: 8px; padding: 10px 12px 6px; background: var(--glass-soft);
     border-top: 1px solid var(--glass-edge);
   }
   .btn-ghost {
@@ -351,6 +352,26 @@
     padding: 11px 16px; font-size: 15px; font-weight: 700;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
   }
+
+  .stop-row { padding: 2px 12px 10px; background: var(--glass-soft); }
+  .btn-stop {
+    width: 100%;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 11px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-stop.active {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    animation: pulse 1.2s infinite;
+  }
+
   .status-line {
     padding: 0 14px 10px; background: var(--glass-soft);
     font-size: 12px; color: var(--text-sub); display: none;
@@ -485,6 +506,7 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* 独立全屏容器（目录管理 / 触控板共用基础框架） */
   .screen {
     position: fixed; inset: 0; z-index: 60; background: var(--bg-base);
     transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -526,6 +548,241 @@
   .btn-soft-red { background: var(--danger-soft); color: var(--danger); }
   .btn-soft-gray { background: var(--chip-bg); color: var(--text-sub); }
 
+  /* ================= 独立全屏：无线触控板鼠标样式 ================= */
+  #mouseScreen {
+    z-index: 65;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: transparent;
+  }
+  .mouse-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg-base);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .mouse-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 0;
+  }
+  .dpi-card {
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    box-shadow: var(--glass-shadow);
+    flex-shrink: 0;
+  }
+  .dpi-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .dpi-badge {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .dpi-toggles { display: flex; gap: 6px; }
+  .mini-toggle {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: var(--chip-bg);
+    color: var(--text-sub);
+    border: 1px solid var(--glass-edge);
+  }
+  .mini-toggle.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .dpi-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .dpi-preset-btn {
+    padding: 6px 4px;
+    border-radius: 9px;
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
+    color: var(--text-sub);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dpi-preset-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .dpi-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 核心触控区域 + 右侧滚轮条 */
+  .pad-stage {
+    flex: 1;
+    min-height: 200px;
+    display: flex;
+    gap: 8px;
+    position: relative;
+  }
+  .touchpad-surface {
+    flex: 1;
+    position: relative;
+    background: var(--glass);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 22px;
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .touchpad-surface.dragging {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 2px var(--danger-soft), var(--glass-shadow);
+  }
+  .pad-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--glass-edge) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+  .pad-hint {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    pointer-events: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.75;
+    padding: 0 16px;
+    opacity: 0.85;
+  }
+  .pad-hint strong {
+    display: block;
+    font-size: 15px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .touch-dot {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    margin-top: -26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    z-index: 2;
+  }
+  .touch-dot.show { opacity: 0.48; }
+
+  .scroll-strip {
+    width: 42px;
+    flex-shrink: 0;
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .scroll-strip-line {
+    width: 4px;
+    flex: 1;
+    margin: 10px 0;
+    border-radius: 99px;
+    background: linear-gradient(180deg, transparent, var(--accent-soft), var(--accent), var(--accent-soft), transparent);
+    opacity: 0.7;
+  }
+
+  /* 底部实体鼠标按键栏 */
+  .mouse-btn-bar {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .m-btn {
+    height: 54px;
+    border-radius: 16px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .m-btn.pressed {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: scale(0.96);
+  }
+  .m-btn-left { flex: 2.1; }
+  .m-btn-right { flex: 2.1; }
+  .m-btn-drag { flex: 1.25; font-size: 12.5px; color: var(--text-sub); }
+  .m-btn-mid { flex: 1.05; font-size: 12.5px; color: var(--text-sub); }
+  .m-btn-drag.locked {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  }
+
+  /* 弹窗通用样式 */
   .mask {
     position: fixed; inset: 0; z-index: 80;
     background: rgba(2, 6, 23, 0.48);
@@ -598,7 +855,6 @@
   .speed-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .speed-btn.active span { color: var(--accent); opacity: 0.85; }
 
-  /* 手动打字间隔微调控件 */
   .delay-box {
     background: var(--glass-soft);
     border: 1px solid var(--glass-edge);
@@ -606,53 +862,21 @@
     padding: 10px 12px;
     margin-top: 8px;
   }
-  .delay-ctrl-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .delay-ctrl-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .delay-step-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--chip-bg);
-    color: var(--text);
-    border: 1px solid var(--glass-edge);
-    font-size: 14px;
-    font-weight: 700;
-    padding: 0;
-    flex-shrink: 0;
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--chip-bg); color: var(--text);
+    border: 1px solid var(--glass-edge); font-size: 13px; font-weight: 700; padding: 0; flex-shrink: 0;
   }
-  .delay-slider {
-    flex: 1;
-    min-width: 0;
-    accent-color: var(--accent);
-    height: 6px;
-    cursor: pointer;
-  }
+  .delay-slider { flex: 1; min-width: 0; accent-color: var(--accent); height: 6px; cursor: pointer; }
   .delay-num-wrap {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    background: var(--input-bg);
-    border: 1px solid var(--glass-edge);
-    border-radius: 10px;
-    padding: 0 8px;
-    height: 34px;
-    flex-shrink: 0;
+    display: flex; align-items: center; gap: 3px;
+    background: var(--input-bg); border: 1px solid var(--glass-edge);
+    border-radius: 10px; padding: 0 8px; height: 34px; flex-shrink: 0;
   }
   .delay-num-wrap input {
-    width: 44px;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: var(--text);
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-    font-family: inherit;
-    padding: 0;
+    width: 44px; border: none; outline: none; background: transparent;
+    color: var(--text); font-size: 14px; font-weight: 700; text-align: center; font-family: inherit; padding: 0;
   }
   .delay-num-wrap span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
@@ -691,12 +915,16 @@
         <span>病历快输助手</span>
       </button>
       <button class="hdr-btn" onclick="openSchemeModal()">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
         方案
       </button>
       <button class="hdr-btn voice" onclick="openVoiceModal()">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         录音
+      </button>
+      <button class="hdr-btn mouse" onclick="openMouseScreen()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>
+        鼠标
       </button>
     </div>
     <button id="connBtn" class="ble-pill" onclick="connectBLE()">
@@ -718,9 +946,15 @@
       <div class="editor-footer">
         <button class="btn-ghost" onclick="clearTxt()">清空</button>
         <button class="btn-ghost" onclick="saveCurrentAsTemplate()">存为模板</button>
-        <button class="btn-send" onclick="sendText()">
+        <button id="sendBtn" class="btn-send" onclick="sendText()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           发送到电脑
+        </button>
+      </div>
+      <div class="stop-row">
+        <button id="stopBtn" class="btn-stop" onclick="stopTyping()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+          停止输入
         </button>
       </div>
       <div id="status" class="status-line"></div>
@@ -763,6 +997,78 @@
   </button>
 
   <div id="toast" class="toast"></div>
+
+  <!-- ================= 独立界面：无线触控板鼠标 ================= -->
+  <div id="mouseScreen" class="screen">
+    <div class="mouse-bg-layer">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="screen-header">
+      <button class="btn-xs btn-soft-gray" onclick="closeMouseScreen()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        返回
+      </button>
+      <span class="screen-title">无线触控板鼠标</span>
+      <button id="mouseConnBtn" class="ble-pill" onclick="connectBLE()">
+        <span class="dot"></span>
+        <span id="mouseConnText">连蓝牙</span>
+      </button>
+    </div>
+
+    <div class="mouse-wrap">
+      <!-- DPI 实时调节卡 -->
+      <div class="dpi-card">
+        <div class="dpi-top-row">
+          <span id="dpiValBadge" class="dpi-badge">1200 DPI</span>
+          <div class="dpi-toggles">
+            <button id="btnAccelToggle" class="mini-toggle" onclick="toggleMouseAccel()">指针加速</button>
+            <button id="btnScrollDirToggle" class="mini-toggle" onclick="toggleScrollDir()">自然滚轮</button>
+          </div>
+        </div>
+        <div class="dpi-presets" id="dpiPresetGrid">
+          <button class="dpi-preset-btn" data-dpi="600" onclick="setMouseDpi(600)">600 低</button>
+          <button class="dpi-preset-btn" data-dpi="1200" onclick="setMouseDpi(1200)">1200 中</button>
+          <button class="dpi-preset-btn" data-dpi="2000" onclick="setMouseDpi(2000)">2000 高</button>
+          <button class="dpi-preset-btn" data-dpi="3200" onclick="setMouseDpi(3200)">3200 极速</button>
+        </div>
+        <div class="dpi-slider-row">
+          <button class="delay-step-btn" onclick="stepMouseDpi(-100)" title="降低100 DPI">-100</button>
+          <input type="range" id="dpiSlider" class="delay-slider" min="400" max="4000" step="100" oninput="onDpiSlider(this.value)">
+          <button class="delay-step-btn" onclick="stepMouseDpi(100)" title="提高100 DPI">+100</button>
+        </div>
+      </div>
+
+      <!-- 主触控区 + 右侧单指滚轮条 -->
+      <div class="pad-stage">
+        <div id="touchpadArea" class="touchpad-surface">
+          <div class="pad-grid-bg"></div>
+          <div id="touchDot" class="touch-dot"></div>
+          <div class="pad-hint">
+            <strong id="padStatusTitle">单指滑动控制光标</strong>
+            轻点左键 · 连点双击 · 双指轻点右键<br>
+            双指上下滑 / 右侧滑条滚动页面
+          </div>
+        </div>
+        <div id="scrollStrip" class="scroll-strip" title="单指上下滑动滚轮">
+          <span>▲</span>
+          <div class="scroll-strip-line"></div>
+          <span>滚</span>
+          <div class="scroll-strip-line"></div>
+          <span>▼</span>
+        </div>
+      </div>
+
+      <!-- 底部实体按键区 -->
+      <div class="mouse-btn-bar">
+        <button id="mBtnLeft" class="m-btn m-btn-left">左键</button>
+        <button id="mBtnDrag" class="m-btn m-btn-drag" onclick="toggleDragLock()">拖拽锁</button>
+        <button id="mBtnMid" class="m-btn m-btn-mid">中键</button>
+        <button id="mBtnRight" class="m-btn m-btn-right">右键</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= 独立界面：目录与模板管理 ================= -->
   <div id="mgrScreen" class="screen">
@@ -837,7 +1143,6 @@
         <div id="delayHint" style="font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.4;"></div>
       </div>
 
-      <!-- 搜狗自定义短语内码专属面板 -->
       <div id="sogouSettingsBox" class="sub-panel">
         <div style="font-size:13px;font-weight:700;margin-bottom:6px;">搜狗内码离线初始化（免联网/免U盘，每台电脑仅做一次）</div>
         <div style="font-size:12px;color:var(--text-sub);line-height:1.55;margin-bottom:8px;">
@@ -1041,13 +1346,17 @@
   </div>
 
 <script>
-const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
-const CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+const SERVICE_UUID    = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+const CHAR_UUID       = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+const MOUSE_CHAR_UUID = 'beb5483e-36e1-4688-b7f5-ea07361b26a9';
+
 let bleChar = null;
+let mouseChar = null;
+let isSending = false;
+let abortSending = false;
 
 const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:少itr:波ihcy:升taf:降btah:增fuj:偏wtna:低wqay:略ltkg:微tmgt:见mqb:与gngd:或akgd:故tdty:拟xrn:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:月eeee:秒ittt:毫ypem:米oy:厘dffd:克dq:饱qnqy:温ijl:身tmd:态dyi:推rwy:入ty:房ynv:卧hnhy:被pu:苦adff:皮hci:肤emo:黏otni:色qcb:泽icfh:弹xgy:疹uyw:瘀ugwt:斑gygy:浅iigt:颅pdmy:畸dsak:形gaeh:眼hhh:睑hewg:苍awb:白rrrr:迟fpny:钝qgb:耳bghg:廓ybbh:道uthp:乳ennn:鼻thlj:通cepk:畅jhnh:溃ikh:疡uagd:牙ahte:龈hve:舌tgd:苔ackf:薄aigf:腻emaf:脓eey:称tqi:怒vcnu:回lkd:流iycq:桶smy:鸡cqyg:漏iyf:斗ufk:隙bji:宽paq:包qnv:块fnw:语ykg:颤fjm:鼓fkuc:摩yssr:擦rpw:尖iud:弥xqi:散aet:负mty:震fde:早jh:收nhh:缩xpw:舒wfcu:吹ktwy:叹kcy:奔dfaj:马cnng:冲ukh:枪wcwn:曲ma:胃elg:型gajf:蠕jfdj:式aa:振rde:脏eyf:剑wgij:柔cbt:硬dgjq:滑iig:胆eqgd:囊egke:墨lfou:菲adjd:输lweg:膀eypy:胱eivq:跃khtd:肛eyf:门uy:殖gqgf:器kkdk:弯yo:凸hgm:障bujj:碍bdgh:杵swtf:指rjg:趾khg:级xey:深ipws:角qej:睾tffj:肱ecxy:桡rsaq:膝eswi:跟khve:脑emhb:刺gmij:激rir:项admy:直fhh:氏qav:布dmh:粪oyaw:套duy:凝uxth:图ltui:超fhv:片thgn:磁uguy:共awy:扫rvg:描ranl:核sryn:镜quqy:鉴qthg:别kbj:危qdb:陪ukg:普uoj:禁ssfi:盐fhld:测imj:记yn:氧rnv:监jty:营apkk:养uyj:支fc:完pqb:请yge:必nte:交uq:代was:书nnhy:盼hvb:骶meqy:髂meak:踝khjs";
 
-// 搜狗内码扩展符号与英数表（与离线生成器 100% 同步）
 const SOGOU_EXTRA = '，。；：？！（）、“”‘’℃℉±×÷≤≥≠≈∞°‰‱′″μΩαβγδλσ↑↓←→↔↗↘·—…～￥§「」『』【】《》〈〉①②③④⑤⑥⑦⑧⑨⑩ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ㎡㎜㎝㎏㎎㎖²³⁺⁻√△○●□■★☆※0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!"$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
 const sogouExtraMap = new Map();
 function toBase26(n, w) {
@@ -1114,6 +1423,22 @@ function clearTxt() {
   updateCharCount();
   setStatus('');
 }
+function updateSendingUI() {
+  const sendBtn = document.getElementById('sendBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  if (sendBtn) sendBtn.disabled = isSending;
+  if (stopBtn) stopBtn.classList.toggle('active', isSending);
+}
+function updateBleConnUI(connected) {
+  ['connBtn', 'mouseConnBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('ok', connected);
+  });
+  ['connText', 'mouseConnText'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = connected ? '已连接' : '连蓝牙';
+  });
+}
 
 // ================= 主题与偏好设置 =================
 function loadPrefs() {
@@ -1123,16 +1448,30 @@ function loadPrefs() {
       raw.customDelay = raw.speed === 'fast' ? 6 : (raw.speed === 'safe' ? 22 : 14);
     }
     return Object.assign(
-      { mode: 'sogou_code', customDelay: 14, psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' },
+      {
+        mode: 'sogou_code',
+        customDelay: 14,
+        psRunWait: 450,
+        psBootWait: 1300,
+        insertMode: 'replace',
+        theme: 'aurora',
+        mouseDpi: 1200,
+        mouseAccel: true,
+        mouseNaturalScroll: true
+      },
       raw
     );
   } catch (e) {
-    return { mode: 'sogou_code', customDelay: 14, psRunWait: 450, psBootWait: 1300, insertMode: 'replace', theme: 'aurora' };
+    return {
+      mode: 'sogou_code', customDelay: 14, psRunWait: 450, psBootWait: 1300,
+      insertMode: 'replace', theme: 'aurora', mouseDpi: 1200, mouseAccel: true, mouseNaturalScroll: true
+    };
   }
 }
 function savePrefs() {
   localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
   renderSchemeUI();
+  renderMouseSettingsUI();
 }
 function applyTheme(themeId) {
   const valid = THEMES.find(t => t.id === themeId) || THEMES[0];
@@ -1154,19 +1493,13 @@ function setInsertMode(mode) {
 }
 function selectScheme(id) { prefs.mode = id; savePrefs(); }
 
-// 手动调节打字间隔 (2ms ~ 200ms)
 function clampDelay(ms) {
   const n = parseInt(ms, 10);
   if (isNaN(n)) return 14;
   return Math.max(2, Math.min(200, n));
 }
-function setDelayMs(ms) {
-  prefs.customDelay = clampDelay(ms);
-  savePrefs();
-}
-function stepDelayMs(delta) {
-  setDelayMs((prefs.customDelay || 14) + delta);
-}
+function setDelayMs(ms) { prefs.customDelay = clampDelay(ms); savePrefs(); }
+function stepDelayMs(delta) { setDelayMs((prefs.customDelay || 14) + delta); }
 function onDelaySlider(val) {
   prefs.customDelay = clampDelay(val);
   document.getElementById('delayNumInput').value = prefs.customDelay;
@@ -1178,21 +1511,13 @@ function onDelaySlider(val) {
     btn.classList.toggle('active', parseInt(btn.dataset.ms, 10) === prefs.customDelay);
   });
 }
-function onDelayInput(val) {
-  setDelayMs(val);
-}
-function getKeyDelayMs() {
-  return clampDelay(prefs.customDelay);
-}
+function onDelayInput(val) { setDelayMs(val); }
+function getKeyDelayMs() { return clampDelay(prefs.customDelay); }
 function updateDelayHint() {
   const d = getKeyDelayMs();
   const hint = document.getElementById('delayHint');
   if (!hint) return;
-  if (d > 50) {
-    hint.innerHTML = `当前每键按下/抬起各延时 <b>${d}ms</b>（单键 ${d * 2}ms）。<span style="color:var(--accent)">提示：当前固件上限为 50ms，如需 &gt;50ms 生效请按说明放宽固件上限。</span>`;
-  } else {
-    hint.textContent = `当前每键按下/抬起各延时 ${d}ms（单键耗时 ${d * 2}ms），漏字或串码时可适当调大。`;
-  }
+  hint.textContent = `当前每键按下/抬起各延时 ${d}ms（单键耗时 ${d * 2}ms），漏字或串码时可适当调大。`;
 }
 
 function savePsInline() {
@@ -1238,7 +1563,306 @@ function renderSchemeUI() {
   document.getElementById('psBootWait').value = prefs.psBootWait || 1300;
 }
 
-// ================= 搜狗全兼容离线生成器构造与下发（支持 IE / 360 / Edge / Chrome / 免下载文本框） =================
+// ================= 无线触控板鼠标与 DPI 控制引擎 =================
+let mouseBleBusy = false;
+let mouseFlushTimer = null;
+let mouseAccX = 0, mouseAccY = 0, mouseAccWheel = 0;
+const mouseCmdQueue = [];
+let dragLocked = false;
+
+function clampDpi(v) {
+  const n = Math.round((parseInt(v, 10) || 1200) / 100) * 100;
+  return Math.max(400, Math.min(4000, n));
+}
+function setMouseDpi(dpi) {
+  prefs.mouseDpi = clampDpi(dpi);
+  savePrefs();
+}
+function stepMouseDpi(delta) {
+  setMouseDpi((prefs.mouseDpi || 1200) + delta);
+}
+function onDpiSlider(val) {
+  prefs.mouseDpi = clampDpi(val);
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+  renderMouseSettingsUI();
+}
+function toggleMouseAccel() {
+  prefs.mouseAccel = !prefs.mouseAccel;
+  savePrefs();
+  showToast(prefs.mouseAccel ? '指针加速已开启（快划跨屏更省力）' : '指针加速已关闭（纯线性 DPI）');
+}
+function toggleScrollDir() {
+  prefs.mouseNaturalScroll = !prefs.mouseNaturalScroll;
+  savePrefs();
+  showToast(prefs.mouseNaturalScroll ? '滚轮方向：自然滚动（同手机/笔记本）' : '滚轮方向：传统鼠标方向');
+}
+function renderMouseSettingsUI() {
+  const dpi = clampDpi(prefs.mouseDpi);
+  const badge = document.getElementById('dpiValBadge');
+  const slider = document.getElementById('dpiSlider');
+  if (badge) badge.textContent = `${dpi} DPI`;
+  if (slider) slider.value = dpi;
+  document.querySelectorAll('#dpiPresetGrid .dpi-preset-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.dpi, 10) === dpi);
+  });
+  const accBtn = document.getElementById('btnAccelToggle');
+  if (accBtn) {
+    accBtn.classList.toggle('on', !!prefs.mouseAccel);
+    accBtn.textContent = prefs.mouseAccel ? '指针加速：开' : '指针加速：关';
+  }
+  const scrBtn = document.getElementById('btnScrollDirToggle');
+  if (scrBtn) {
+    scrBtn.classList.toggle('on', !!prefs.mouseNaturalScroll);
+    scrBtn.textContent = prefs.mouseNaturalScroll ? '滚轮：自然' : '滚轮：传统';
+  }
+}
+
+function openMouseScreen() {
+  renderMouseSettingsUI();
+  document.getElementById('mouseScreen').classList.add('open');
+  if (!bleChar) {
+    showToast('请点击右上角「连蓝牙」后使用触控板');
+  } else if (!mouseChar) {
+    showToast('当前固件未开启鼠标通道，请先刷入新版固件');
+  }
+}
+
+function closeMouseScreen() {
+  if (dragLocked) {
+    dragLocked = false;
+    updateDragUI();
+    queueMouseCmd(0x05, 0, 0, 0);
+  }
+  document.getElementById('mouseScreen').classList.remove('open');
+}
+
+function resetMouseState() {
+  dragLocked = false;
+  mouseAccX = 0; mouseAccY = 0; mouseAccWheel = 0;
+  mouseCmdQueue.length = 0;
+  mouseBleBusy = false;
+  updateDragUI();
+}
+
+function updateDragUI() {
+  const btn = document.getElementById('mBtnDrag');
+  const pad = document.getElementById('touchpadArea');
+  const title = document.getElementById('padStatusTitle');
+  if (btn) {
+    btn.classList.toggle('locked', dragLocked);
+    btn.textContent = dragLocked ? '松开拖拽' : '拖拽锁';
+  }
+  if (pad) pad.classList.toggle('dragging', dragLocked);
+  if (title) title.textContent = dragLocked ? '左键已锁定 — 滑动以框选/拖拽' : '单指滑动控制光标';
+}
+
+function toggleDragLock() {
+  if (!mouseChar) return showToast(bleChar ? '请先升级新版 ESP32-S3 固件' : '请先连接蓝牙');
+  dragLocked = !dragLocked;
+  updateDragUI();
+  queueMouseCmd(dragLocked ? 0x03 : 0x04, 1, 0, 0);
+}
+
+function queueMouseCmd(type, a1, a2, a3) {
+  if (!mouseChar) return;
+  mouseCmdQueue.push(new Uint8Array([type, a1 & 0xFF, a2 & 0xFF, a3 & 0xFF]));
+  pumpMouseBLE();
+}
+
+async function sendMousePacketRaw(pkt) {
+  if (!mouseChar) return;
+  if (mouseChar.writeValueWithoutResponse) {
+    await mouseChar.writeValueWithoutResponse(pkt);
+  } else if (mouseChar.writeValueWithResponse) {
+    await mouseChar.writeValueWithResponse(pkt);
+  } else {
+    await mouseChar.writeValue(pkt);
+  }
+}
+
+async function pumpMouseBLE() {
+  if (mouseBleBusy || !mouseChar) return;
+  let pkt = null;
+  if (mouseCmdQueue.length > 0) {
+    pkt = mouseCmdQueue.shift();
+  } else {
+    const dx = Math.max(-127, Math.min(127, Math.trunc(mouseAccX)));
+    const dy = Math.max(-127, Math.min(127, Math.trunc(mouseAccY)));
+    const wh = Math.max(-127, Math.min(127, Math.trunc(mouseAccWheel)));
+    if (dx === 0 && dy === 0 && wh === 0) return;
+    mouseAccX -= dx;
+    mouseAccY -= dy;
+    mouseAccWheel -= wh;
+    pkt = new Uint8Array([0x01, dx & 0xFF, dy & 0xFF, wh & 0xFF]);
+  }
+  mouseBleBusy = true;
+  try {
+    await sendMousePacketRaw(pkt);
+  } catch (e) {
+    // 忽略偶发蓝牙拥塞丢包，保持流畅度
+  } finally {
+    mouseBleBusy = false;
+    const hasMore = mouseCmdQueue.length > 0 ||
+      Math.trunc(mouseAccX) !== 0 || Math.trunc(mouseAccY) !== 0 || Math.trunc(mouseAccWheel) !== 0;
+    if (hasMore && !mouseFlushTimer) {
+      mouseFlushTimer = setTimeout(() => {
+        mouseFlushTimer = null;
+        pumpMouseBLE();
+      }, 12);
+    }
+  }
+}
+
+// 初始化触控板手势、右侧单指滚轮条和实体按键
+function initTouchpadEvents() {
+  const pad = document.getElementById('touchpadArea');
+  const dot = document.getElementById('touchDot');
+  const strip = document.getElementById('scrollStrip');
+  const tp = {
+    mode: 'none', maxFingers: 0, startX: 0, startY: 0, lastX: 0, lastY: 0,
+    lastMidY: 0, startTime: 0, lastTime: 0, moved: false, twoMoved: false
+  };
+
+  function moveTouchDot(clientX, clientY) {
+    const rect = pad.getBoundingClientRect();
+    dot.style.left = (clientX - rect.left) + 'px';
+    dot.style.top  = (clientY - rect.top) + 'px';
+    dot.classList.add('show');
+  }
+
+  pad.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (!mouseChar) return;
+    const n = e.touches.length;
+    if (n === 1) {
+      const t = e.touches[0];
+      tp.mode = 'single';
+      tp.maxFingers = Math.max(tp.maxFingers, 1);
+      tp.startX = tp.lastX = t.clientX;
+      tp.startY = tp.lastY = t.clientY;
+      tp.startTime = Date.now();
+      tp.lastTime = performance.now();
+      tp.moved = false;
+      moveTouchDot(t.clientX, t.clientY);
+    } else if (n === 2) {
+      tp.mode = 'two';
+      tp.maxFingers = 2;
+      tp.lastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      tp.twoMoved = false;
+      if (!tp.startTime) tp.startTime = Date.now();
+      dot.classList.remove('show');
+    }
+  }, { passive: false });
+
+  pad.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!mouseChar) return;
+    const n = e.touches.length;
+    if (n === 1 && tp.mode === 'single') {
+      const t = e.touches[0];
+      const now = performance.now();
+      const rawDx = t.clientX - tp.lastX;
+      const rawDy = t.clientY - tp.lastY;
+      const dt = Math.max(4, now - tp.lastTime);
+      tp.lastX = t.clientX;
+      tp.lastY = t.clientY;
+      tp.lastTime = now;
+
+      if (!tp.moved && Math.hypot(t.clientX - tp.startX, t.clientY - tp.startY) > 6) {
+        tp.moved = true;
+      }
+      const baseMult = clampDpi(prefs.mouseDpi) / 800;
+      const vel = Math.hypot(rawDx, rawDy) / dt;
+      const accel = prefs.mouseAccel ? (1 + Math.min(1.4, vel * 0.65)) : 1;
+      mouseAccX += rawDx * baseMult * accel;
+      mouseAccY += rawDy * baseMult * accel;
+      moveTouchDot(t.clientX, t.clientY);
+      pumpMouseBLE();
+    } else if (n === 2) {
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      const dy = midY - tp.lastMidY;
+      tp.lastMidY = midY;
+      if (Math.abs(dy) > 1.5) tp.twoMoved = true;
+      mouseAccWheel += (prefs.mouseNaturalScroll ? dy : -dy) * 0.085;
+      pumpMouseBLE();
+    }
+  }, { passive: false });
+
+  function onPadEnd(e) {
+    e.preventDefault();
+    if (e.touches.length === 0) {
+      dot.classList.remove('show');
+      const dur = Date.now() - tp.startTime;
+      if (mouseChar) {
+        if (tp.maxFingers === 1 && !tp.moved && dur < 260) {
+          if (dragLocked) { dragLocked = false; updateDragUI(); }
+          queueMouseCmd(0x02, 1, 0, 0); // 单指轻点 -> 左键单击（连续轻点即原生双击）
+        } else if (tp.maxFingers === 2 && !tp.twoMoved && dur < 320) {
+          queueMouseCmd(0x02, 2, 0, 0); // 双指轻点 -> 右键单击
+        }
+      }
+      tp.mode = 'none';
+      tp.maxFingers = 0;
+      tp.startTime = 0;
+    } else if (e.touches.length === 1 && tp.mode === 'two') {
+      // 双指抬起一根时不误触发单指漂移
+      tp.mode = 'wait_release';
+    }
+  }
+  pad.addEventListener('touchend', onPadEnd, { passive: false });
+  pad.addEventListener('touchcancel', onPadEnd, { passive: false });
+
+  // 右侧专属单指滚轮条
+  let stripLastY = 0;
+  strip.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (e.touches.length > 0) stripLastY = e.touches[0].clientY;
+  }, { passive: false });
+  strip.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!mouseChar || e.touches.length === 0) return;
+    const y = e.touches[0].clientY;
+    const dy = y - stripLastY;
+    stripLastY = y;
+    mouseAccWheel += (prefs.mouseNaturalScroll ? dy : -dy) * 0.11;
+    pumpMouseBLE();
+  }, { passive: false });
+
+  // 实体左/中/右键（支持按住不放实现原生按住拖拽）
+  function bindPhysicalBtn(elId, btnMask) {
+    const el = document.getElementById(elId);
+    let active = false;
+    el.addEventListener('touchstart', e => {
+      e.preventDefault();
+      if (!mouseChar) return showToast(bleChar ? '请先升级新版 ESP32-S3 固件' : '请先连接蓝牙');
+      active = true;
+      el.classList.add('pressed');
+      if (btnMask === 1 && dragLocked) { dragLocked = false; updateDragUI(); }
+      queueMouseCmd(0x03, btnMask, 0, 0);
+    }, { passive: false });
+    const release = e => {
+      e.preventDefault();
+      if (!active) return;
+      active = false;
+      el.classList.remove('pressed');
+      queueMouseCmd(0x04, btnMask, 0, 0);
+    };
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
+    // 兼容桌面浏览器鼠标点击测试
+    el.addEventListener('click', () => {
+      if (!('ontouchstart' in window)) {
+        if (!mouseChar) return showToast(bleChar ? '请先升级新版 ESP32-S3 固件' : '请先连接蓝牙');
+        queueMouseCmd(0x02, btnMask, 0, 0);
+      }
+    });
+  }
+  bindPhysicalBtn('mBtnLeft', 1);
+  bindPhysicalBtn('mBtnRight', 2);
+  bindPhysicalBtn('mBtnMid', 4);
+}
+
+// ================= 搜狗全兼容离线生成器构造与下发 =================
 function buildSogouGenHtml() {
   let exEsc = '';
   for (const ch of SOGOU_EXTRA) {
@@ -1267,6 +1891,7 @@ function buildSogouGenHtml() {
 
 async function sendSogouGenToPC() {
   if (!bleChar) return showToast('请先点击右上角连接蓝牙');
+  if (isSending) return showToast('正在发送中，如需重发请先点停止输入');
   if (!confirm('请确认医院电脑已打开空白记事本、光标在编辑框内且处于【英文输入状态】（CapsLock熄灭）。确认开始自动敲入全兼容生成器？')) return;
   closeModal('schemeModal');
   const htmlStr = buildSogouGenHtml();
@@ -1390,7 +2015,6 @@ function strToBase64(str) {
   return btoa(bin);
 }
 
-// 搜狗自定义短语内码直输（全字符纯小写字母 + 空格，零重码、零错字、不依赖小键盘或标点状态）
 function encodeForSogouCode(str) {
   const bytes = [0x06, getKeyDelayMs()];
   const missing = new Set();
@@ -1526,7 +2150,7 @@ function encodeForAscii(str) {
   return { payload: new Uint8Array(bytes), missing: [] };
 }
 
-// ================= 蓝牙连接与发送 =================
+// ================= 蓝牙连接、发送与停止输入 =================
 async function connectBLE() {
   try {
     setStatus('正在搜索 EMR-Key...');
@@ -1536,41 +2160,80 @@ async function connectBLE() {
     });
     dev.addEventListener('gattserverdisconnected', () => {
       bleChar = null;
-      document.getElementById('connBtn').classList.remove('ok');
-      document.getElementById('connText').textContent = '连蓝牙';
+      mouseChar = null;
+      isSending = false;
+      abortSending = false;
+      resetMouseState();
+      updateSendingUI();
+      updateBleConnUI(false);
       showToast('蓝牙已断开，点击右上角重连');
     });
     const server = await dev.gatt.connect();
     const service = await server.getPrimaryService(SERVICE_UUID);
     bleChar = await service.getCharacteristic(CHAR_UUID);
-    document.getElementById('connBtn').classList.add('ok');
-    document.getElementById('connText').textContent = '已连接';
+    try {
+      mouseChar = await service.getCharacteristic(MOUSE_CHAR_UUID);
+    } catch (e) {
+      mouseChar = null; // 兼容未升级固件
+    }
+    updateBleConnUI(true);
     setStatus('');
-    showToast('EMR-Key 连接成功');
+    showToast(mouseChar ? 'EMR-Key 已连接（键鼠通道就绪）' : 'EMR-Key 已连接（键盘就绪，刷入新固件可用鼠标）');
   } catch (e) {
     setStatus('连接失败：' + (e.message || e));
   }
 }
 
+async function sendChunkRaw(chunk) {
+  if (bleChar.writeValueWithoutResponse) {
+    await bleChar.writeValueWithoutResponse(chunk);
+  } else if (bleChar.writeValueWithResponse) {
+    await bleChar.writeValueWithResponse(chunk);
+  } else {
+    await bleChar.writeValue(chunk);
+  }
+}
+
 async function writeBlePayload(payload, doneMsg) {
   const chunkSize = 20;
+  abortSending = false;
+  isSending = true;
+  updateSendingUI();
   setStatus(`正在发送至电脑 (${payload.length} 字节)...`);
   try {
     for (let i = 0; i < payload.length; i += chunkSize) {
+      if (abortSending) return;
       const chunk = payload.slice(i, i + chunkSize);
-      if (bleChar.writeValueWithoutResponse) {
-        await bleChar.writeValueWithoutResponse(chunk);
-      } else if (bleChar.writeValueWithResponse) {
-        await bleChar.writeValueWithResponse(chunk);
-      } else {
-        await bleChar.writeValue(chunk);
-      }
+      await sendChunkRaw(chunk);
+      if (abortSending) return;
       await new Promise(r => setTimeout(r, 20));
     }
-    setStatus(doneMsg);
-    showToast('发送完成');
+    if (!abortSending) {
+      setStatus(doneMsg);
+      showToast('发送完成');
+    }
   } catch (e) {
-    setStatus('发送失败：' + (e.message || e));
+    if (!abortSending) setStatus('发送失败：' + (e.message || e));
+  } finally {
+    isSending = false;
+    updateSendingUI();
+  }
+}
+
+async function stopTyping() {
+  abortSending = true;
+  isSending = false;
+  updateSendingUI();
+  if (!bleChar) {
+    setStatus('已停止本地发送');
+    return showToast('已停止发送');
+  }
+  try {
+    await sendChunkRaw(new Uint8Array([0x07]));
+    setStatus('已发送停止指令，硬件队列已中断');
+    showToast('已停止电脑输入');
+  } catch (e) {
+    setStatus('停止指令发送异常：' + (e.message || e));
   }
 }
 
@@ -1578,6 +2241,7 @@ async function sendText() {
   const text = document.getElementById('txt').value;
   if (!text.trim()) return showToast('输入框内容为空');
   if (!bleChar) return showToast('请先点击右上角连接蓝牙');
+  if (isSending) return showToast('正在发送中，如需重发请先点停止输入');
 
   const mode = prefs.mode;
   let res;
@@ -2362,8 +3026,10 @@ async function generateEMR() {
 applyTheme(prefs.theme);
 buildWubiDict();
 renderSchemeUI();
+renderMouseSettingsUI();
 renderMainTemplates();
 updateCharCount();
+initTouchpadEvents();
 autoLoadRepoWubi();
 </script>
 </body>
