@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>病历快输助手</title>
 <style>
-  /* ================= 5 套豪华毛玻璃主题变量 ================= */
+  /* ================= 10 套豪华毛玻璃主题变量 ================= */
   :root, [data-theme="aurora"] {
     --bg-base: #e9f0fb;
-    --orb-1: rgba(56, 189, 248, 0.42);
+    --orb-1: rgba(56, 189, 248, 0.44);
     --orb-2: rgba(129, 140, 248, 0.36);
     --orb-3: rgba(52, 211, 153, 0.28);
     --glass: rgba(255, 255, 255, 0.56);
-    --glass-strong: rgba(255, 255, 255, 0.78);
+    --glass-strong: rgba(255, 255, 255, 0.80);
     --glass-soft: rgba(255, 255, 255, 0.40);
-    --glass-header: rgba(242, 247, 255, 0.68);
-    --glass-sheet: rgba(250, 252, 255, 0.90);
-    --glass-border: rgba(255, 255, 255, 0.72);
+    --glass-header: rgba(242, 247, 255, 0.70);
+    --glass-sheet: rgba(250, 252, 255, 0.92);
+    --glass-border: rgba(255, 255, 255, 0.75);
     --glass-edge: rgba(15, 23, 42, 0.08);
-    --glass-shadow: 0 10px 30px rgba(31, 58, 114, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --glass-shadow: 0 10px 30px rgba(31, 58, 114, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.88);
     --text: #0f172a;
     --text-sub: #475569;
     --text-muted: #64748b;
@@ -34,12 +34,13 @@
     --success-text: #047857;
     --danger: #ef4444;
     --danger-soft: rgba(239, 68, 68, 0.13);
-    --input-bg: rgba(255, 255, 255, 0.62);
-    --chip-bg: rgba(255, 255, 255, 0.52);
+    --input-bg: rgba(255, 255, 255, 0.65);
+    --chip-bg: rgba(255, 255, 255, 0.54);
     --chip-active-bg: #0f172a;
     --chip-active-text: #ffffff;
-    --fab-bg: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.92));
-    --fab-text: #ffffff;
+    --dock-bg: rgba(255, 255, 255, 0.76);
+    --dock-pill: linear-gradient(135deg, #0a66ff, #3b82f6);
+    --dock-pill-text: #ffffff;
     --mark-bg: rgba(250, 204, 21, 0.55);
     --theme-dot: linear-gradient(135deg, #38bdf8, #818cf8);
   }
@@ -50,9 +51,9 @@
     --orb-2: rgba(168, 112, 34, 0.24);
     --orb-3: rgba(251, 191, 36, 0.15);
     --glass: rgba(26, 24, 30, 0.58);
-    --glass-strong: rgba(34, 31, 38, 0.80);
+    --glass-strong: rgba(34, 31, 38, 0.82);
     --glass-soft: rgba(255, 255, 255, 0.06);
-    --glass-header: rgba(14, 13, 18, 0.72);
+    --glass-header: rgba(14, 13, 18, 0.74);
     --glass-sheet: rgba(22, 20, 26, 0.94);
     --glass-border: rgba(245, 208, 128, 0.22);
     --glass-edge: rgba(245, 208, 128, 0.12);
@@ -76,8 +77,9 @@
     --chip-bg: rgba(255, 255, 255, 0.08);
     --chip-active-bg: linear-gradient(135deg, #e0a93b, #f3ca6b);
     --chip-active-text: #141008;
-    --fab-bg: linear-gradient(135deg, #e0a93b, #c58922);
-    --fab-text: #141008;
+    --dock-bg: rgba(24, 22, 28, 0.84);
+    --dock-pill: linear-gradient(135deg, #e0a93b, #f3ca6b);
+    --dock-pill-text: #141008;
     --mark-bg: rgba(245, 185, 66, 0.35);
     --theme-dot: linear-gradient(135deg, #f6d365, #b87a1e);
   }
@@ -88,9 +90,9 @@
     --orb-2: rgba(139, 92, 246, 0.34);
     --orb-3: rgba(6, 182, 212, 0.28);
     --glass: rgba(18, 28, 56, 0.54);
-    --glass-strong: rgba(24, 38, 74, 0.78);
+    --glass-strong: rgba(24, 38, 74, 0.80);
     --glass-soft: rgba(147, 197, 253, 0.09);
-    --glass-header: rgba(9, 16, 36, 0.72);
+    --glass-header: rgba(9, 16, 36, 0.74);
     --glass-sheet: rgba(14, 23, 46, 0.94);
     --glass-border: rgba(147, 197, 253, 0.24);
     --glass-edge: rgba(147, 197, 253, 0.14);
@@ -114,8 +116,9 @@
     --chip-bg: rgba(148, 163, 184, 0.14);
     --chip-active-bg: linear-gradient(135deg, #0ea5e9, #6366f1);
     --chip-active-text: #ffffff;
-    --fab-bg: linear-gradient(135deg, #2563eb, #4f46e5);
-    --fab-text: #ffffff;
+    --dock-bg: rgba(16, 26, 54, 0.84);
+    --dock-pill: linear-gradient(135deg, #0ea5e9, #6366f1);
+    --dock-pill-text: #ffffff;
     --mark-bg: rgba(56, 189, 248, 0.35);
     --theme-dot: linear-gradient(135deg, #38bdf8, #6366f1);
   }
@@ -126,11 +129,11 @@
     --orb-2: rgba(244, 143, 177, 0.30);
     --orb-3: rgba(253, 224, 166, 0.46);
     --glass: rgba(255, 251, 247, 0.60);
-    --glass-strong: rgba(255, 252, 249, 0.82);
+    --glass-strong: rgba(255, 252, 249, 0.84);
     --glass-soft: rgba(255, 255, 255, 0.44);
-    --glass-header: rgba(252, 245, 239, 0.72);
+    --glass-header: rgba(252, 245, 239, 0.74);
     --glass-sheet: rgba(255, 251, 247, 0.94);
-    --glass-border: rgba(255, 255, 255, 0.80);
+    --glass-border: rgba(255, 255, 255, 0.82);
     --glass-edge: rgba(120, 74, 48, 0.10);
     --glass-shadow: 0 10px 30px rgba(138, 86, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     --text: #2c1e18;
@@ -152,8 +155,9 @@
     --chip-bg: rgba(255, 255, 255, 0.56);
     --chip-active-bg: #3b261d;
     --chip-active-text: #fff8f3;
-    --fab-bg: linear-gradient(135deg, #3b261d, #5c3a2c);
-    --fab-text: #fff8f3;
+    --dock-bg: rgba(255, 250, 245, 0.84);
+    --dock-pill: linear-gradient(135deg, #c2643b, #d98254);
+    --dock-pill-text: #ffffff;
     --mark-bg: rgba(251, 191, 36, 0.42);
     --theme-dot: linear-gradient(135deg, #f3a683, #d98254);
   }
@@ -164,7 +168,7 @@
     --orb-2: rgba(20, 184, 166, 0.30);
     --orb-3: rgba(52, 211, 153, 0.20);
     --glass: rgba(12, 38, 34, 0.56);
-    --glass-strong: rgba(16, 48, 43, 0.80);
+    --glass-strong: rgba(16, 48, 43, 0.82);
     --glass-soft: rgba(110, 231, 183, 0.08);
     --glass-header: rgba(7, 24, 21, 0.74);
     --glass-sheet: rgba(10, 31, 28, 0.94);
@@ -190,10 +194,211 @@
     --chip-bg: rgba(167, 243, 208, 0.10);
     --chip-active-bg: linear-gradient(135deg, #10b981, #2dd4bf);
     --chip-active-text: #041d15;
-    --fab-bg: linear-gradient(135deg, #10b981, #0d9488);
-    --fab-text: #041d15;
+    --dock-bg: rgba(10, 34, 30, 0.85);
+    --dock-pill: linear-gradient(135deg, #10b981, #2dd4bf);
+    --dock-pill-text: #041d15;
     --mark-bg: rgba(45, 212, 191, 0.35);
     --theme-dot: linear-gradient(135deg, #34d399, #0d9488);
+  }
+
+  /* 新增主题 6：樱雾粉晶 (Sakura Quartz) */
+  [data-theme="sakura"] {
+    --bg-base: #fdf2f6;
+    --orb-1: rgba(244, 114, 182, 0.36);
+    --orb-2: rgba(216, 180, 254, 0.38);
+    --orb-3: rgba(253, 164, 175, 0.32);
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-strong: rgba(255, 255, 255, 0.82);
+    --glass-soft: rgba(255, 245, 249, 0.45);
+    --glass-header: rgba(253, 242, 247, 0.72);
+    --glass-sheet: rgba(255, 250, 252, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.82);
+    --glass-edge: rgba(190, 24, 93, 0.09);
+    --glass-shadow: 0 10px 30px rgba(190, 24, 93, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --text: #311022;
+    --text-sub: #703956;
+    --text-muted: #9d6b84;
+    --accent: #db2777;
+    --accent-2: #ec4899;
+    --accent-soft: rgba(219, 39, 119, 0.12);
+    --accent-text: #ffffff;
+    --ai: #9333ea;
+    --ai-2: #c084fc;
+    --ai-soft: rgba(147, 51, 234, 0.12);
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.14);
+    --success-text: #047857;
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --input-bg: rgba(255, 255, 255, 0.68);
+    --chip-bg: rgba(255, 255, 255, 0.58);
+    --chip-active-bg: #4a1532;
+    --chip-active-text: #fff5f9;
+    --dock-bg: rgba(255, 248, 251, 0.84);
+    --dock-pill: linear-gradient(135deg, #db2777, #ec4899);
+    --dock-pill-text: #ffffff;
+    --mark-bg: rgba(244, 114, 182, 0.35);
+    --theme-dot: linear-gradient(135deg, #f472b6, #c084fc);
+  }
+
+  /* 新增主题 7：霓虹幻紫 (Cyber Neon) */
+  [data-theme="cyber"] {
+    --bg-base: #0d071a;
+    --orb-1: rgba(217, 70, 239, 0.36);
+    --orb-2: rgba(34, 211, 238, 0.30);
+    --orb-3: rgba(124, 58, 237, 0.34);
+    --glass: rgba(26, 16, 48, 0.56);
+    --glass-strong: rgba(34, 22, 62, 0.82);
+    --glass-soft: rgba(232, 121, 249, 0.08);
+    --glass-header: rgba(15, 9, 30, 0.74);
+    --glass-sheet: rgba(20, 13, 38, 0.94);
+    --glass-border: rgba(232, 121, 249, 0.26);
+    --glass-edge: rgba(34, 211, 238, 0.16);
+    --glass-shadow: 0 14px 38px rgba(4, 1, 14, 0.62), inset 0 1px 0 rgba(245, 208, 254, 0.22);
+    --text: #faf5ff;
+    --text-sub: #d8b4fe;
+    --text-muted: #9b7ec4;
+    --accent: #22d3ee;
+    --accent-2: #38bdf8;
+    --accent-soft: rgba(34, 211, 238, 0.18);
+    --accent-text: #071318;
+    --ai: #e879f9;
+    --ai-2: #a855f7;
+    --ai-soft: rgba(232, 121, 249, 0.20);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.18);
+    --success-text: #6ee7b7;
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --input-bg: rgba(13, 7, 26, 0.62);
+    --chip-bg: rgba(216, 180, 254, 0.11);
+    --chip-active-bg: linear-gradient(135deg, #22d3ee, #c084fc);
+    --chip-active-text: #0d071a;
+    --dock-bg: rgba(22, 14, 42, 0.86);
+    --dock-pill: linear-gradient(135deg, #22d3ee, #c084fc);
+    --dock-pill-text: #0d071a;
+    --mark-bg: rgba(232, 121, 249, 0.38);
+    --theme-dot: linear-gradient(135deg, #e879f9, #22d3ee);
+  }
+
+  /* 新增主题 8：北欧冷灰 (Nordic Titanium) */
+  [data-theme="glacier"] {
+    --bg-base: #eef1f5;
+    --orb-1: rgba(148, 163, 184, 0.42);
+    --orb-2: rgba(125, 211, 252, 0.30);
+    --orb-3: rgba(203, 213, 225, 0.48);
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-strong: rgba(255, 255, 255, 0.85);
+    --glass-soft: rgba(248, 250, 252, 0.48);
+    --glass-header: rgba(238, 241, 245, 0.76);
+    --glass-sheet: rgba(248, 250, 252, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.85);
+    --glass-edge: rgba(30, 41, 59, 0.09);
+    --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --text: #1e293b;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --accent-text: #ffffff;
+    --ai: #4f46e5;
+    --ai-2: #6366f1;
+    --ai-soft: rgba(79, 70, 229, 0.11);
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.14);
+    --success-text: #047857;
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.12);
+    --input-bg: rgba(255, 255, 255, 0.72);
+    --chip-bg: rgba(255, 255, 255, 0.60);
+    --chip-active-bg: #1e293b;
+    --chip-active-text: #f8fafc;
+    --dock-bg: rgba(248, 250, 252, 0.86);
+    --dock-pill: linear-gradient(135deg, #1e293b, #334155);
+    --dock-pill-text: #ffffff;
+    --mark-bg: rgba(125, 211, 252, 0.45);
+    --theme-dot: linear-gradient(135deg, #94a3b8, #0284c7);
+  }
+
+  /* 新增主题 9：暮光琥珀 (Twilight Amber) */
+  [data-theme="amber"] {
+    --bg-base: #130c08;
+    --orb-1: rgba(234, 88, 12, 0.34);
+    --orb-2: rgba(245, 158, 11, 0.28);
+    --orb-3: rgba(180, 83, 9, 0.26);
+    --glass: rgba(34, 22, 15, 0.58);
+    --glass-strong: rgba(44, 29, 20, 0.82);
+    --glass-soft: rgba(253, 186, 116, 0.07);
+    --glass-header: rgba(20, 12, 8, 0.74);
+    --glass-sheet: rgba(28, 18, 12, 0.94);
+    --glass-border: rgba(251, 191, 36, 0.22);
+    --glass-edge: rgba(251, 146, 60, 0.14);
+    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(254, 215, 170, 0.18);
+    --text: #fff7ed;
+    --text-sub: #fed7aa;
+    --text-muted: #b88b68;
+    --accent: #f59e0b;
+    --accent-2: #fb923c;
+    --accent-soft: rgba(245, 158, 11, 0.18);
+    --accent-text: #1c0f05;
+    --ai: #fb923c;
+    --ai-2: #f97316;
+    --ai-soft: rgba(251, 146, 60, 0.18);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.18);
+    --success-text: #6ee7b7;
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.18);
+    --input-bg: rgba(19, 12, 8, 0.62);
+    --chip-bg: rgba(254, 215, 170, 0.09);
+    --chip-active-bg: linear-gradient(135deg, #f59e0b, #fb923c);
+    --chip-active-text: #1c0f05;
+    --dock-bg: rgba(30, 19, 13, 0.86);
+    --dock-pill: linear-gradient(135deg, #f59e0b, #fb923c);
+    --dock-pill-text: #1c0f05;
+    --mark-bg: rgba(245, 158, 11, 0.36);
+    --theme-dot: linear-gradient(135deg, #f59e0b, #ea580c);
+  }
+
+  /* 新增主题 10：星云暮紫 (Nebula Violet) */
+  [data-theme="violet"] {
+    --bg-base: #f2effb;
+    --orb-1: rgba(167, 139, 250, 0.42);
+    --orb-2: rgba(96, 165, 250, 0.34);
+    --orb-3: rgba(232, 121, 249, 0.24);
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-strong: rgba(255, 255, 255, 0.82);
+    --glass-soft: rgba(245, 243, 255, 0.45);
+    --glass-header: rgba(242, 239, 251, 0.72);
+    --glass-sheet: rgba(250, 248, 255, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.80);
+    --glass-edge: rgba(109, 40, 217, 0.09);
+    --glass-shadow: 0 10px 30px rgba(91, 33, 182, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --text: #1e1338;
+    --text-sub: #53407a;
+    --text-muted: #8271a6;
+    --accent: #7c3aed;
+    --accent-2: #8b5cf6;
+    --accent-soft: rgba(124, 58, 237, 0.13);
+    --accent-text: #ffffff;
+    --ai: #6366f1;
+    --ai-2: #a855f7;
+    --ai-soft: rgba(99, 102, 241, 0.13);
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.14);
+    --success-text: #047857;
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --input-bg: rgba(255, 255, 255, 0.68);
+    --chip-bg: rgba(255, 255, 255, 0.56);
+    --chip-active-bg: #2e1a59;
+    --chip-active-text: #f5f3ff;
+    --dock-bg: rgba(248, 246, 255, 0.85);
+    --dock-pill: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    --dock-pill-text: #ffffff;
+    --mark-bg: rgba(167, 139, 250, 0.42);
+    --theme-dot: linear-gradient(135deg, #8b5cf6, #60a5fa);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -203,7 +408,7 @@
     background: var(--bg-base);
     color: var(--text);
     margin: 0;
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
     line-height: 1.45;
     transition: background 0.35s ease, color 0.3s ease;
   }
@@ -235,13 +440,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    gap: 5px;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
   button:active:not(:disabled) { transform: scale(0.96); }
   button:disabled { opacity: 0.58; cursor: not-allowed; }
   svg { flex-shrink: 0; }
 
+  /* 顶部精简导航栏 */
   .header {
     position: sticky;
     top: 0;
@@ -250,21 +456,22 @@
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     border-bottom: 1px solid var(--glass-border);
-    padding: 9px 10px;
+    padding: 9px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: 6px;
   }
-  .header-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .header-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .brand-switch {
-    background: transparent;
+    background: var(--glass-soft);
+    border: 1px solid var(--glass-edge);
     color: var(--text);
-    padding: 3px 4px 3px 2px;
-    border-radius: 10px;
-    font-size: 15px;
+    padding: 5px 9px;
+    border-radius: 99px;
+    font-size: 14px;
     font-weight: 800;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.3px;
     white-space: nowrap;
   }
   .theme-dot {
@@ -273,6 +480,12 @@
     box-shadow: 0 0 8px var(--orb-1);
     flex-shrink: 0;
   }
+  .theme-mini-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-left: 1px;
+  }
   .hdr-btn {
     background: var(--glass-strong);
     color: var(--text);
@@ -280,14 +493,13 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
-    padding: 5px 8px;
-    font-size: 11.5px;
+    padding: 5px 9px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
   .hdr-btn.voice { color: var(--ai); background: var(--ai-soft); border-color: var(--glass-border); }
-  .hdr-btn.mouse { color: var(--accent); background: var(--accent-soft); border-color: var(--glass-border); }
   .ble-pill {
     background: var(--glass-strong);
     color: var(--text-sub);
@@ -295,8 +507,8 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-radius: 99px;
-    padding: 5px 9px;
-    font-size: 11.5px;
+    padding: 5px 10px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
@@ -486,13 +698,60 @@
   mark { background: var(--mark-bg); color: var(--text); border-radius: 4px; padding: 0 2px; }
   .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px; }
 
-  .fab-mgr {
-    position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 35;
-    background: var(--fab-bg); color: var(--fab-text);
+  /* ================= 底部人体工程学拇指热区悬浮坞 ================= */
+  .thumb-dock {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 70;
+    width: calc(100% - 24px);
+    max-width: 520px;
+    background: var(--dock-bg);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-radius: 99px; padding: 12px 17px; font-size: 13px; font-weight: 700;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    border-radius: 99px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dock-seg {
+    flex: 1;
+    display: flex;
+    background: var(--glass-soft);
+    border-radius: 99px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .dock-tab {
+    flex: 1;
+    height: 40px;
+    border-radius: 99px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .dock-tab.active {
+    background: var(--dock-pill);
+    color: var(--dock-pill-text);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+  .dock-mgr-btn {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-edge);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .toast {
@@ -506,9 +765,9 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 独立全屏容器（目录管理 / 触控板共用基础框架） */
+  /* 独立全屏容器（目录管理 / 触控板） */
   .screen {
-    position: fixed; inset: 0; z-index: 60; background: var(--bg-base);
+    position: fixed; inset: 0; z-index: 80; background: var(--bg-base);
     transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex; flex-direction: column;
   }
@@ -548,12 +807,21 @@
   .btn-soft-red { background: var(--danger-soft); color: var(--danger); }
   .btn-soft-gray { background: var(--chip-bg); color: var(--text-sub); }
 
-  /* ================= 独立全屏：无线触控板鼠标样式 ================= */
+  /* ================= 无线触控板工作区（与底部悬浮坞无缝衔接） ================= */
   #mouseScreen {
-    z-index: 65;
+    z-index: 55;
     overflow: hidden;
     overscroll-behavior: none;
     background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+  }
+  #mouseScreen.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
   .mouse-bg-layer {
     position: absolute;
@@ -567,8 +835,8 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    gap: 9px;
+    padding: 10px 12px calc(76px + env(safe-area-inset-bottom));
     max-width: 680px;
     width: 100%;
     margin: 0 auto;
@@ -580,7 +848,7 @@
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     border: 1px solid var(--glass-border);
     border-radius: 16px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     box-shadow: var(--glass-shadow);
     flex-shrink: 0;
   }
@@ -589,7 +857,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .dpi-badge {
     font-size: 13px;
@@ -618,10 +886,10 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
   .dpi-preset-btn {
-    padding: 6px 4px;
+    padding: 5px 4px;
     border-radius: 9px;
     background: var(--glass-soft);
     border: 1px solid var(--glass-edge);
@@ -634,16 +902,11 @@
     color: var(--accent);
     border-color: var(--accent);
   }
-  .dpi-slider-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .dpi-slider-row { display: flex; align-items: center; gap: 8px; }
 
-  /* 核心触控区域 + 右侧滚轮条 */
   .pad-stage {
     flex: 1;
-    min-height: 200px;
+    min-height: 180px;
     display: flex;
     gap: 8px;
     position: relative;
@@ -743,14 +1006,13 @@
     opacity: 0.7;
   }
 
-  /* 底部实体鼠标按键栏 */
   .mouse-btn-bar {
     display: flex;
     gap: 8px;
     flex-shrink: 0;
   }
   .m-btn {
-    height: 54px;
+    height: 52px;
     border-radius: 16px;
     background: var(--glass-strong);
     backdrop-filter: blur(18px);
@@ -784,12 +1046,12 @@
 
   /* 弹窗通用样式 */
   .mask {
-    position: fixed; inset: 0; z-index: 80;
+    position: fixed; inset: 0; z-index: 90;
     background: rgba(2, 6, 23, 0.48);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
     display: none; align-items: flex-end; justify-content: center;
   }
-  .mask.mask-top { z-index: 100; }
+  .mask.mask-top { z-index: 110; }
   .mask.show { display: flex; }
   .sheet {
     width: 100%; max-width: 560px; background: var(--glass-sheet);
@@ -812,6 +1074,42 @@
   }
   .input-ctrl:focus { border-color: var(--accent); }
   .row { display: flex; gap: 8px; align-items: center; }
+
+  /* 10 套主题可视化选择网格 */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .theme-card {
+    border: 1.5px solid var(--glass-edge);
+    background: var(--glass-soft);
+    border-radius: 14px;
+    padding: 10px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .theme-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .theme-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  }
+  .theme-card-info { flex: 1; min-width: 0; }
+  .theme-card-name { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .theme-card-tag { font-size: 11px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .tpl-ai-box {
     background: var(--ai-soft); border: 1px solid var(--glass-border);
@@ -908,11 +1206,14 @@
 
   <input type="file" id="globalImgInput" accept="image/*" style="display:none" onchange="onImageSelected(this)">
 
+  <!-- 顶部导航栏：左上角支持点击弹出 10 套主题面板 -->
   <header class="header">
     <div class="header-left">
-      <button class="brand-switch" onclick="cycleTheme()" title="点击切换主题样式">
+      <button class="brand-switch" onclick="openThemeModal()" title="选择玻璃主题样式">
         <span class="theme-dot"></span>
         <span>病历快输助手</span>
+        <span id="curThemeLabel" class="theme-mini-name"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <button class="hdr-btn" onclick="openSchemeModal()">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
@@ -921,10 +1222,6 @@
       <button class="hdr-btn voice" onclick="openVoiceModal()">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         录音
-      </button>
-      <button class="hdr-btn mouse" onclick="openMouseScreen()">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>
-        鼠标
       </button>
     </div>
     <button id="connBtn" class="ble-pill" onclick="connectBLE()">
@@ -991,14 +1288,27 @@
     <div class="tpl-list" id="tplList"></div>
   </main>
 
-  <button class="fab-mgr" onclick="openMgrScreen()">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-    管理目录/模板
-  </button>
+  <!-- 底部拇指热区悬浮控制坞：单手盲操零位移切换 [病历输入] ⇄ [触控鼠标] -->
+  <nav class="thumb-dock" aria-label="主工作区切换">
+    <div class="dock-seg">
+      <button id="dockInputBtn" class="dock-tab active" onclick="switchWorkspace('input')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="7" y1="15" x2="17" y2="15"/></svg>
+        病历输入
+      </button>
+      <button id="dockMouseBtn" class="dock-tab" onclick="switchWorkspace('mouse')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>
+        触控鼠标
+      </button>
+    </div>
+    <button class="dock-mgr-btn" onclick="openMgrScreen()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      目录
+    </button>
+  </nav>
 
   <div id="toast" class="toast"></div>
 
-  <!-- ================= 独立界面：无线触控板鼠标 ================= -->
+  <!-- ================= 无线触控板鼠标工作区（底部与拇指坞无缝衔接） ================= -->
   <div id="mouseScreen" class="screen">
     <div class="mouse-bg-layer">
       <div class="orb orb-1"></div>
@@ -1006,11 +1316,11 @@
       <div class="orb orb-3"></div>
     </div>
     <div class="screen-header">
-      <button class="btn-xs btn-soft-gray" onclick="closeMouseScreen()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
-        返回
+      <button class="brand-switch" onclick="openThemeModal()">
+        <span class="theme-dot"></span>
+        <span>无线触控板</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-      <span class="screen-title">无线触控板鼠标</span>
       <button id="mouseConnBtn" class="ble-pill" onclick="connectBLE()">
         <span class="dot"></span>
         <span id="mouseConnText">连蓝牙</span>
@@ -1060,7 +1370,7 @@
         </div>
       </div>
 
-      <!-- 底部实体按键区 -->
+      <!-- 底部实体按键区（紧贴拇指悬浮坞上方） -->
       <div class="mouse-btn-bar">
         <button id="mBtnLeft" class="m-btn m-btn-left">左键</button>
         <button id="mBtnDrag" class="m-btn m-btn-drag" onclick="toggleDragLock()">拖拽锁</button>
@@ -1106,6 +1416,17 @@
         </div>
         <div id="mgrTplList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 0：左上角主题样式选择面板（10套玻璃主题） ================= -->
+  <div class="mask" id="themeModal" onclick="maskClick(event,'themeModal')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">透明玻璃主题样式 (10套)</h3>
+        <button class="btn-close" onclick="closeModal('themeModal')">×</button>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
     </div>
   </div>
 
@@ -1354,6 +1675,7 @@ let bleChar = null;
 let mouseChar = null;
 let isSending = false;
 let abortSending = false;
+let activeWorkspace = 'input'; // 'input' | 'mouse'
 
 const BASE_WUBI_RAW = "的r:一g:是jgh:在dhf:不i:了b:有e:和tkg:人w:这p:中khk:大d:为yly:上hhg:个wh:国lgy:我trnt:以nyw:要svf:他wb:时jf:来go:用et:们wu:生tgd:到gcf:作wth:地fb:于gf:出bm:就yiny:分wv:对cf:成dnn:会wf:可skd:主ygd:发ntu:年rhfk:动fc:同mgkd:工a:也bnh:能cexx:下ghi:过fpi:子bbbb:说yke:产ute:种tkhh:面dmd:而dmj:方yygn:后rgkd:多qqu:定pgh:行tfh:学ipbf:法ihy:所rnrh:民nav:得tjf:经xca:十fgh:之ppp:进fjp:等tfu:部ukbh:度yaci:家pge:电jnv:力ltn:里jfd:如vkg:水iiii:化wxn:高ymkf:自thd:二fgg:理gjfg:起fhny:小ihty:物trqr:现gmqn:实pud:加lk:量jgjf:两gmww:体wsg:制rmhj:机sm:当ivf:使wgkq:点hkou:从ww:业ogd:本sgd:去fc:把rcn:性ntg:好vb:应yid:开ga:它pxb:合wgk:还gip:因ldi:由mhng:其adwu:些hxfg:样sud:没imy:看rhf:那vfb:想shnu:心nyny:外qh:天gd:政ghwt:军pl:者ftjf:但wjg:向tmd:战hkad:世anv:代was:最jbc:老ftxb:声fnnr:管tpnn:查sfg:神pyjh:志fn:清ige:精ovge:呼kthu:吸keyn:平guh:稳tqvn:双cc:肺egmh:音ujf:未fii:闻ud:及ey:干fgh:湿ijo:啰klq:率yxif:齐yj:各tkf:瓣uxrc:膜eegj:听krh:诊ykw:区aqi:病ugmi:杂vs:腹etgt:软lqw:无fqv:压dfi:痛uce:反rci:跳khqi:肢efc:肿ekhh:畏jlge:寒pfj:热rvy:胸eqqb:闷ui:恶gog:吐kfg:泻ipg:饮qnqw:食wyve:睡hvtg:觉ipmq:便wgq:正ghd:常ipkh:已nnn:患kkn:属nty:详yudh:细xlg:告tfkf:知tdk:目hhhh:前uej:情nge:步hiar:疗ybp:案pve:相sh:关ug:风mqi:险bwg:表geg:示fiu:充ycq:解qev:并ua:治ick:配sg:医atd:院bpfq:科tuf:室pgcf:护ryn:士fghg:药axq:检swg:验cwig:血tld:尿nii:糖oyvk:脂exjg:肝efh:肾jc:功aln:炎oou:感dgkn:染ivs:创wbhj:伤wtr:术syi:切avn:口kkkk:愈wge:拆rry:线xgt:换rqmd:敷geqt:料ouf:消iieg:毒gxgu:镇qfhw:静geqh:止hhhg:咳kynw:嗽kgkw:痰uoo:喘kmdj:气rnb:促wkh:头udi:晕jpl:乏tpi:纳xmw:差uda:眠hnan:既vaaq:往tygg:史kqi:敏txgt:否gikf:认yw:冠pfqf:脉eyn:搏rgef:次uqw:规fwmq:律tvfh:稍tieg:强xkjy:弱xuxu:急qvn:慢njlc:轻lcag:重tgjf:缓xefc:持rffy:续xfnd:间ujd:歇jqwn:呈kgg:阵blh:渐ilrh:显jogu:著aftj:改nty:善uduk:转lfny:归jvg:随bvep:访yyt:嘱knty:休wsy:息thnu:忌nnu:辛uygh:辣ugki:戒aak:烟oldy:酒isg:复tjt:适tpdp:伴ufh:症ughd:状uqdy:征tghg:辅lgey:助egl:提rjgh:考ftgn:虑hain:断ztrh:计yf:划jh:处thi:置lfhf:签twg:字pbf:日jjjj:期adwe:岁mqu:男ll:女vvvv:婚vqaj:育ycef:籍tdij:贯xfmu:职bkwg:住wygg:址fhg:诉yry:族ytdt:专fny:况ukq:初puh:左da:右dk:内mw:侧wmj:顶sdm:底yqay:缘xxpe:壁nkuf:腔ppwa:窦pwfd:骨mef:肌emn:腱evfp:韧fnhv:带gkph:节abj:脊iwef:柱sygg:椎swyg:盘tecl:突pwdu:膨efce:迫rrp:淋iss:巴cnhn:结xfk:触qejy:质rfmi:边lpv:界lwj:晰jsrh:活itd:良yve:叩kbh:击fmk:阴beg:阳bj:射tmdy:引xhh:瞳hujf:孔bnn:圆lkmi:光iqb:灵vou:巩amy:黄amwu:咽kld:扁ynma:桃siqn:腺eriy:颈ca:抵rqay:抗rym:居ndd:甲lhnh:粗oeg:糙otfk:减ui:失rwi:扩ryt:坦fjg:隆btgg:舟tei:紧jcxi:张xtay:脾ertf:肋eln:肠enr:鸣kqyg:亢ymb:移tqqu:浊ijy:凹mmgd:陷bqev:红xag:渗icde:液iywy:泌intt:洁ifk:位wug:局nnd:抬rck:末gsi:梢sieg:循trfh:环gdhg:运fci:异naj:三dggg:四lhng:五gghg:六uygy:七agn:八wty:九vtn:百djf:千tfk:万dnv:零flwc:半ufk:全wg:双cc:单ujf:少itr:波ihcy:升taf:降btah:增fuj:偏wtna:低wqay:略ltkg:微tmgt:见mqb:与gngd:或akgd:故tdty:拟xrn:予cbj:给xwg:暂lrfj:观cqyn:察pwfi:月eeee:秒ittt:毫ypem:米oy:厘dffd:克dq:饱qnqy:温ijl:身tmd:态dyi:推rwy:入ty:房ynv:卧hnhy:被pu:苦adff:皮hci:肤emo:黏otni:色qcb:泽icfh:弹xgy:疹uyw:瘀ugwt:斑gygy:浅iigt:颅pdmy:畸dsak:形gaeh:眼hhh:睑hewg:苍awb:白rrrr:迟fpny:钝qgb:耳bghg:廓ybbh:道uthp:乳ennn:鼻thlj:通cepk:畅jhnh:溃ikh:疡uagd:牙ahte:龈hve:舌tgd:苔ackf:薄aigf:腻emaf:脓eey:称tqi:怒vcnu:回lkd:流iycq:桶smy:鸡cqyg:漏iyf:斗ufk:隙bji:宽paq:包qnv:块fnw:语ykg:颤fjm:鼓fkuc:摩yssr:擦rpw:尖iud:弥xqi:散aet:负mty:震fde:早jh:收nhh:缩xpw:舒wfcu:吹ktwy:叹kcy:奔dfaj:马cnng:冲ukh:枪wcwn:曲ma:胃elg:型gajf:蠕jfdj:式aa:振rde:脏eyf:剑wgij:柔cbt:硬dgjq:滑iig:胆eqgd:囊egke:墨lfou:菲adjd:输lweg:膀eypy:胱eivq:跃khtd:肛eyf:门uy:殖gqgf:器kkdk:弯yo:凸hgm:障bujj:碍bdgh:杵swtf:指rjg:趾khg:级xey:深ipws:角qej:睾tffj:肱ecxy:桡rsaq:膝eswi:跟khve:脑emhb:刺gmij:激rir:项admy:直fhh:氏qav:布dmh:粪oyaw:套duy:凝uxth:图ltui:超fhv:片thgn:磁uguy:共awy:扫rvg:描ranl:核sryn:镜quqy:鉴qthg:别kbj:危qdb:陪ukg:普uoj:禁ssfi:盐fhld:测imj:记yn:氧rnv:监jty:营apkk:养uyj:支fc:完pqb:请yge:必nte:交uq:代was:书nnhy:盼hvb:骶meqy:髂meak:踝khjs";
 
@@ -1377,12 +1699,18 @@ const STORAGE_WUBI_IMPORT = 'emr_wubi_import_v1';
 const STORAGE_API = 'emr_api_v1';
 const STORAGE_PREFS = 'emr_prefs_v1';
 
+// 10 套透明毛玻璃主题（原有 5 套 + 新增 5 套）
 const THEMES = [
-  { id: 'aurora', name: '极光冰璃' },
-  { id: 'obsidian', name: '黑金尊享' },
-  { id: 'sapphire', name: '深海星曜' },
-  { id: 'champagne', name: '晨曦香槟' },
-  { id: 'emerald', name: '翡翠琉璃' }
+  { id: 'aurora',    name: '极光冰璃', tag: '通透晴空蓝', swatch: 'linear-gradient(135deg, #e0f2fe, #38bdf8, #818cf8)' },
+  { id: 'obsidian',  name: '黑金尊享', tag: '暗夜鎏金质感', swatch: 'linear-gradient(135deg, #18181b, #78551a, #f4cb6c)' },
+  { id: 'sapphire',  name: '深海星曜', tag: '深邃电光蓝紫', swatch: 'linear-gradient(135deg, #091024, #2563eb, #38bdf8)' },
+  { id: 'champagne', name: '晨曦香槟', tag: '暖调丝绒玫瑰金', swatch: 'linear-gradient(135deg, #fdf4ed, #f3a683, #c2643b)' },
+  { id: 'emerald',   name: '翡翠琉璃', tag: '幽谷翠玉青瓷', swatch: 'linear-gradient(135deg, #061714, #0d9488, #34d399)' },
+  { id: 'sakura',    name: '樱雾粉晶', tag: '轻盈落樱透粉', swatch: 'linear-gradient(135deg, #fdf2f6, #f472b6, #c084fc)' },
+  { id: 'cyber',     name: '霓虹幻紫', tag: '赛博品红青光', swatch: 'linear-gradient(135deg, #0d071a, #d946ef, #22d3ee)' },
+  { id: 'glacier',   name: '北欧冷灰', tag: '极简钛银磨砂', swatch: 'linear-gradient(135deg, #eef1f5, #94a3b8, #0284c7)' },
+  { id: 'amber',     name: '暮光琥珀', tag: '醇厚焦糖暖铜', swatch: 'linear-gradient(135deg, #130c08, #ea580c, #f59e0b)' },
+  { id: 'violet',    name: '星云暮紫', tag: '梦幻薰衣草晶', swatch: 'linear-gradient(135deg, #f2effb, #a78bfa, #60a5fa)' }
 ];
 
 const SCHEMES = [
@@ -1408,7 +1736,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 function setStatus(msg) {
   const el = document.getElementById('status');
@@ -1440,7 +1768,32 @@ function updateBleConnUI(connected) {
   });
 }
 
-// ================= 主题与偏好设置 =================
+// ================= 底部人体工程学工作区切换（病历输入 ⇄ 触控鼠标） =================
+function switchWorkspace(target) {
+  if (activeWorkspace === target) return;
+  activeWorkspace = target;
+  const isMouse = target === 'mouse';
+
+  document.getElementById('dockInputBtn').classList.toggle('active', !isMouse);
+  document.getElementById('dockMouseBtn').classList.toggle('active', isMouse);
+  const msEl = document.getElementById('mouseScreen');
+
+  if (isMouse) {
+    renderMouseSettingsUI();
+    msEl.classList.add('open');
+    if (!bleChar) showToast('请点击右上角「连蓝牙」后使用触控板');
+    else if (!mouseChar) showToast('当前固件未开启鼠标通道，请先刷入新版固件');
+  } else {
+    if (dragLocked) {
+      dragLocked = false;
+      updateDragUI();
+      queueMouseCmd(0x05, 0, 0, 0);
+    }
+    msEl.classList.remove('open');
+  }
+}
+
+// ================= 10 套主题与偏好设置 =================
 function loadPrefs() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}');
@@ -1477,13 +1830,32 @@ function applyTheme(themeId) {
   const valid = THEMES.find(t => t.id === themeId) || THEMES[0];
   prefs.theme = valid.id;
   document.documentElement.setAttribute('data-theme', valid.id);
+  const lbl = document.getElementById('curThemeLabel');
+  if (lbl) lbl.textContent = valid.name;
+  renderThemeGrid();
 }
-function cycleTheme() {
-  const idx = THEMES.findIndex(t => t.id === prefs.theme);
-  const next = THEMES[(idx + 1) % THEMES.length];
-  applyTheme(next.id);
-  savePrefs();
-  showToast(`已切换主题 (${((idx + 1) % THEMES.length) + 1}/5)：${next.name}`);
+function selectTheme(themeId) {
+  applyTheme(themeId);
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+  const t = THEMES.find(x => x.id === prefs.theme);
+  if (t) showToast(`已切换主题：${t.name}`);
+}
+function openThemeModal() {
+  renderThemeGrid();
+  openModal('themeModal');
+}
+function renderThemeGrid() {
+  const grid = document.getElementById('themeGrid');
+  if (!grid) return;
+  grid.innerHTML = THEMES.map(t => `
+    <div class="theme-card ${t.id === prefs.theme ? 'active' : ''}" onclick="selectTheme('${t.id}')">
+      <div class="theme-swatch" style="background:${t.swatch}"></div>
+      <div class="theme-card-info">
+        <div class="theme-card-name">${esc(t.name)}</div>
+        <div class="theme-card-tag">${esc(t.tag)}</div>
+      </div>
+    </div>
+  `).join('');
 }
 
 function setInsertMode(mode) {
@@ -1574,13 +1946,8 @@ function clampDpi(v) {
   const n = Math.round((parseInt(v, 10) || 1200) / 100) * 100;
   return Math.max(400, Math.min(4000, n));
 }
-function setMouseDpi(dpi) {
-  prefs.mouseDpi = clampDpi(dpi);
-  savePrefs();
-}
-function stepMouseDpi(delta) {
-  setMouseDpi((prefs.mouseDpi || 1200) + delta);
-}
+function setMouseDpi(dpi) { prefs.mouseDpi = clampDpi(dpi); savePrefs(); }
+function stepMouseDpi(delta) { setMouseDpi((prefs.mouseDpi || 1200) + delta); }
 function onDpiSlider(val) {
   prefs.mouseDpi = clampDpi(val);
   localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
@@ -1589,12 +1956,12 @@ function onDpiSlider(val) {
 function toggleMouseAccel() {
   prefs.mouseAccel = !prefs.mouseAccel;
   savePrefs();
-  showToast(prefs.mouseAccel ? '指针加速已开启（快划跨屏更省力）' : '指针加速已关闭（纯线性 DPI）');
+  showToast(prefs.mouseAccel ? '指针加速已开启' : '指针加速已关闭');
 }
 function toggleScrollDir() {
   prefs.mouseNaturalScroll = !prefs.mouseNaturalScroll;
   savePrefs();
-  showToast(prefs.mouseNaturalScroll ? '滚轮方向：自然滚动（同手机/笔记本）' : '滚轮方向：传统鼠标方向');
+  showToast(prefs.mouseNaturalScroll ? '滚轮方向：自然滚动' : '滚轮方向：传统方向');
 }
 function renderMouseSettingsUI() {
   const dpi = clampDpi(prefs.mouseDpi);
@@ -1615,25 +1982,6 @@ function renderMouseSettingsUI() {
     scrBtn.classList.toggle('on', !!prefs.mouseNaturalScroll);
     scrBtn.textContent = prefs.mouseNaturalScroll ? '滚轮：自然' : '滚轮：传统';
   }
-}
-
-function openMouseScreen() {
-  renderMouseSettingsUI();
-  document.getElementById('mouseScreen').classList.add('open');
-  if (!bleChar) {
-    showToast('请点击右上角「连蓝牙」后使用触控板');
-  } else if (!mouseChar) {
-    showToast('当前固件未开启鼠标通道，请先刷入新版固件');
-  }
-}
-
-function closeMouseScreen() {
-  if (dragLocked) {
-    dragLocked = false;
-    updateDragUI();
-    queueMouseCmd(0x05, 0, 0, 0);
-  }
-  document.getElementById('mouseScreen').classList.remove('open');
 }
 
 function resetMouseState() {
@@ -1699,7 +2047,6 @@ async function pumpMouseBLE() {
   try {
     await sendMousePacketRaw(pkt);
   } catch (e) {
-    // 忽略偶发蓝牙拥塞丢包，保持流畅度
   } finally {
     mouseBleBusy = false;
     const hasMore = mouseCmdQueue.length > 0 ||
@@ -1713,7 +2060,6 @@ async function pumpMouseBLE() {
   }
 }
 
-// 初始化触控板手势、右侧单指滚轮条和实体按键
 function initTouchpadEvents() {
   const pad = document.getElementById('touchpadArea');
   const dot = document.getElementById('touchDot');
@@ -1796,23 +2142,21 @@ function initTouchpadEvents() {
       if (mouseChar) {
         if (tp.maxFingers === 1 && !tp.moved && dur < 260) {
           if (dragLocked) { dragLocked = false; updateDragUI(); }
-          queueMouseCmd(0x02, 1, 0, 0); // 单指轻点 -> 左键单击（连续轻点即原生双击）
+          queueMouseCmd(0x02, 1, 0, 0);
         } else if (tp.maxFingers === 2 && !tp.twoMoved && dur < 320) {
-          queueMouseCmd(0x02, 2, 0, 0); // 双指轻点 -> 右键单击
+          queueMouseCmd(0x02, 2, 0, 0);
         }
       }
       tp.mode = 'none';
       tp.maxFingers = 0;
       tp.startTime = 0;
     } else if (e.touches.length === 1 && tp.mode === 'two') {
-      // 双指抬起一根时不误触发单指漂移
       tp.mode = 'wait_release';
     }
   }
   pad.addEventListener('touchend', onPadEnd, { passive: false });
   pad.addEventListener('touchcancel', onPadEnd, { passive: false });
 
-  // 右侧专属单指滚轮条
   let stripLastY = 0;
   strip.addEventListener('touchstart', e => {
     e.preventDefault();
@@ -1828,7 +2172,6 @@ function initTouchpadEvents() {
     pumpMouseBLE();
   }, { passive: false });
 
-  // 实体左/中/右键（支持按住不放实现原生按住拖拽）
   function bindPhysicalBtn(elId, btnMask) {
     const el = document.getElementById(elId);
     let active = false;
@@ -1849,7 +2192,6 @@ function initTouchpadEvents() {
     };
     el.addEventListener('touchend', release, { passive: false });
     el.addEventListener('touchcancel', release, { passive: false });
-    // 兼容桌面浏览器鼠标点击测试
     el.addEventListener('click', () => {
       if (!('ontouchstart' in window)) {
         if (!mouseChar) return showToast(bleChar ? '请先升级新版 ESP32-S3 固件' : '请先连接蓝牙');
@@ -2174,7 +2516,7 @@ async function connectBLE() {
     try {
       mouseChar = await service.getCharacteristic(MOUSE_CHAR_UUID);
     } catch (e) {
-      mouseChar = null; // 兼容未升级固件
+      mouseChar = null;
     }
     updateBleConnUI(true);
     setStatus('');
@@ -2413,7 +2755,7 @@ function renderMainTemplates() {
 
   const items = subs[curSub]?.items || [];
   if (items.length === 0) {
-    listEl.innerHTML = '<div class="empty-state">该子目录下暂无模板，点击右下角「管理目录/模板」添加</div>';
+    listEl.innerHTML = '<div class="empty-state">该子目录下暂无模板，点击右下角「目录」添加</div>';
     return;
   }
   listEl.innerHTML = '';
