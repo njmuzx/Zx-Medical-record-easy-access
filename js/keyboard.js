@@ -15,6 +15,8 @@ const SHIFT_MAP = {
 
 let kbdState = {
   mode: 'std',      // 'std' 常规键盘 | 'full' 全键盘 | 'numpad' 数字键 | 'pad' 纯触控
+  size: 'md',       // 'md' 标准 | 'lg' 加大 | 'xl' 超大
+  hidePad: false,   // 是否关闭/隐藏触控板
   shift: false,
   ctrl: false,
   alt: false,
@@ -42,6 +44,33 @@ function setKbdMode(mode) {
   renderKbdWorkspace();
 }
 
+function setKbdSize(size) {
+  if (!['md', 'lg', 'xl'].includes(size)) return;
+  triggerHaptic('tap');
+  kbdState.size = size;
+  prefs.kbdSize = size;
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+  syncKbdControlsUI();
+}
+
+function toggleTouchpadVisible() {
+  triggerHaptic('tap');
+  if (kbdState.mode === 'pad') {
+    showToast('纯触控模式下需保持触控板开启');
+    return;
+  }
+  kbdState.hidePad = !kbdState.hidePad;
+  prefs.hideTouchpad = kbdState.hidePad;
+  localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+  if (kbdState.hidePad && typeof dragLocked !== 'undefined' && dragLocked) {
+    dragLocked = false;
+    updateDragUI();
+    queueMouseCmd(0x05, 0, 0, 0);
+  }
+  syncKbdControlsUI();
+  showToast(kbdState.hidePad ? '已关闭触控板，键盘区已释放' : '已重新显示触控板');
+}
+
 function toggleDpiExpand() {
   triggerHaptic('tap');
   kbdState.dpiExpanded = !kbdState.dpiExpanded;
@@ -54,6 +83,32 @@ function updateDpiCardCollapse() {
   if (!card || !btn) return;
   card.style.display = kbdState.dpiExpanded ? 'block' : 'none';
   btn.classList.toggle('open', !!kbdState.dpiExpanded);
+}
+
+function syncKbdControlsUI() {
+  const wrap    = document.getElementById('mouseWrap');
+  const padBtn  = document.getElementById('btnPadToggle');
+  const sizeSeg = document.getElementById('kbdSizeSeg');
+  const isPadOnly = kbdState.mode === 'pad';
+  const padHidden = !isPadOnly && !!kbdState.hidePad;
+
+  if (wrap) {
+    wrap.classList.toggle('pad-hidden', padHidden);
+    wrap.setAttribute('data-kbd-size', kbdState.size || 'md');
+  }
+
+  if (padBtn) {
+    padBtn.style.display = isPadOnly ? 'none' : 'inline-flex';
+    padBtn.classList.toggle('off', padHidden);
+    padBtn.textContent = padHidden ? '触控板：关' : '触控板：开';
+  }
+
+  if (sizeSeg) {
+    sizeSeg.style.display = isPadOnly ? 'none' : 'inline-flex';
+    sizeSeg.querySelectorAll('button[data-size]').forEach(b => {
+      b.classList.toggle('active', b.dataset.size === (kbdState.size || 'md'));
+    });
+  }
 }
 
 function clearKbdModifiers() {
@@ -255,10 +310,13 @@ function renderKbdWorkspace() {
     bindKbdPanelEvents();
     syncModifierUI();
   }
+  syncKbdControlsUI();
   updateDpiCardCollapse();
 }
 
 function initVirtualKeyboard() {
   kbdState.mode = prefs.kbdMode || 'std';
+  kbdState.size = prefs.kbdSize || 'md';
+  kbdState.hidePad = !!prefs.hideTouchpad;
   renderKbdWorkspace();
 }
