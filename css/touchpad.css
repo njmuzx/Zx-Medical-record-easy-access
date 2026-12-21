@@ -1,4 +1,4 @@
-/* ================= 无线触控板 + 全设备自适应 & 手动三档尺寸键盘 ================= */
+/* ================= 无线触控板 + 全设备自适应 & 关触控板全屏填充键盘 ================= */
 #mouseScreen {
   z-index: 55;
   overflow: hidden;
@@ -40,16 +40,6 @@
 .mouse-wrap[data-kbd-size="md"] { --kbd-scale: 1;    --kbd-font-scale: 1; }
 .mouse-wrap[data-kbd-size="lg"] { --kbd-scale: 1.18; --kbd-font-scale: 1.12; }
 .mouse-wrap[data-kbd-size="xl"] { --kbd-scale: 1.36; --kbd-font-scale: 1.24; }
-
-/* 关闭触控板时：隐藏触控区与鼠标实体键，键盘自动沉底停靠在拇指热区 */
-.mouse-wrap.pad-hidden .pad-stage,
-.mouse-wrap.pad-hidden .mouse-btn-bar {
-  display: none;
-}
-.mouse-wrap.pad-hidden .kbd-card,
-.mouse-wrap.pad-hidden .numpad-card {
-  margin-top: auto;
-}
 
 /* 第一行：模式切换栏 */
 .kbd-mode-bar {
@@ -316,9 +306,11 @@
   padding: 5px 2px;
   box-shadow: var(--glass-shadow);
   flex-shrink: 0;
-  display: flex;
   flex-direction: column;
   gap: clamp(4px, 0.7dvh, 7px);
+}
+.kbd-card:not([style*="none"]) {
+  display: flex !important;
 }
 .kbd-fn-scroll {
   display: flex;
@@ -327,6 +319,7 @@
   padding: 0 2px 2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
 }
 .kbd-fn-scroll::-webkit-scrollbar { display: none; }
 .kbd-row {
@@ -460,4 +453,47 @@
   .kb-key.fn-mini { height: 34px; font-size: 12.5px; flex: 1; padding: 0 6px; }
   .np-key { height: calc(clamp(54px, 7dvh, 66px) * var(--kbd-scale)); font-size: calc(21px * var(--kbd-font-scale)); }
   .mouse-wrap.has-kbd .m-btn { height: 42px; font-size: 13.5px; }
+}
+
+/* ================= 关闭触控板：键盘完全拉伸填满全部剩余空白区域 ================= */
+.mouse-wrap.pad-hidden .pad-stage,
+.mouse-wrap.pad-hidden .mouse-btn-bar {
+  display: none;
+}
+.mouse-wrap.pad-hidden .kbd-card:not([style*="none"]),
+.mouse-wrap.pad-hidden .numpad-card:not([style*="none"]) {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 0;
+  padding: 8px 6px;
+  gap: 6px;
+}
+.mouse-wrap.pad-hidden .kbd-row {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.mouse-wrap.pad-hidden .kb-key {
+  height: 100%;
+  font-size: calc(clamp(18px, 4.8vw, 26px) * var(--kbd-font-scale));
+}
+.mouse-wrap.pad-hidden .kb-key.compact {
+  height: 100%;
+  font-size: calc(clamp(13px, 3.4vw, 19px) * var(--kbd-font-scale));
+}
+.mouse-wrap.pad-hidden .kb-key.fn-mini {
+  height: calc(clamp(34px, 4.8dvh, 46px) * var(--kbd-scale));
+  font-size: calc(12.5px * var(--kbd-font-scale));
+}
+.mouse-wrap.pad-hidden .numpad-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+}
+.mouse-wrap.pad-hidden .np-key {
+  height: 100%;
+  font-size: calc(clamp(22px, 5.5vw, 32px) * var(--kbd-font-scale));
 }
