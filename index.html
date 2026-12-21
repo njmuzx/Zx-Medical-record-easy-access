@@ -136,13 +136,21 @@
     </div>
 
     <div class="mouse-wrap" id="mouseWrap">
-      <!-- 顶部单行：模式切换 + DPI 折叠按钮 -->
-      <div class="kbd-top-bar">
-        <div class="kbd-mode-bar" id="kbdModeBar">
-          <button class="kbd-mode-btn" data-mode="std" onclick="setKbdMode('std')">常规键盘</button>
-          <button class="kbd-mode-btn" data-mode="full" onclick="setKbdMode('full')">全键盘</button>
-          <button class="kbd-mode-btn" data-mode="numpad" onclick="setKbdMode('numpad')">数字键</button>
-          <button class="kbd-mode-btn" data-mode="pad" onclick="setKbdMode('pad')">纯触控</button>
+      <!-- 第一行：模式切换 -->
+      <div class="kbd-mode-bar" id="kbdModeBar">
+        <button class="kbd-mode-btn" data-mode="std" onclick="setKbdMode('std')">常规键盘</button>
+        <button class="kbd-mode-btn" data-mode="full" onclick="setKbdMode('full')">全键盘</button>
+        <button class="kbd-mode-btn" data-mode="numpad" onclick="setKbdMode('numpad')">数字键</button>
+        <button class="kbd-mode-btn" data-mode="pad" onclick="setKbdMode('pad')">纯触控</button>
+      </div>
+
+      <!-- 第二行：触控板开关 + 键盘尺寸（标准/加大/超大） + DPI 折叠 -->
+      <div class="kbd-ctrl-bar">
+        <button id="btnPadToggle" class="ctrl-chip-btn" onclick="toggleTouchpadVisible()">触控板：开</button>
+        <div class="kbd-size-seg" id="kbdSizeSeg" title="手动切换键盘尺寸">
+          <button data-size="md" onclick="setKbdSize('md')">标准</button>
+          <button data-size="lg" onclick="setKbdSize('lg')">加大</button>
+          <button data-size="xl" onclick="setKbdSize('xl')">超大</button>
         </div>
         <button id="btnDpiExpand" class="dpi-chip-btn" onclick="toggleDpiExpand()">
           <span id="dpiValBadge">1200 DPI</span> ▾
