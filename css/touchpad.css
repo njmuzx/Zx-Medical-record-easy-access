@@ -1,4 +1,4 @@
-/* ================= 无线触控板 + 底部大键盘（iPhone / iPad 自适应） ================= */
+/* ================= 无线触控板 + 全设备自适应底部键盘 ================= */
 #mouseScreen {
   z-index: 55;
   overflow: hidden;
@@ -23,15 +23,15 @@
   pointer-events: none;
 }
 
-/* 手机竖屏贴边最大化键宽，iPad/宽屏自动铺宽至 1080px */
+/* 基础容器：默认手机竖屏贴边最大化空间 */
 .mouse-wrap {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 6px 6px calc(68px + env(safe-area-inset-bottom));
+  gap: 5px;
+  padding: 5px 4px calc(64px + env(safe-area-inset-bottom));
   width: 100%;
-  max-width: 1080px;
+  max-width: 1160px;
   margin: 0 auto;
   min-height: 0;
 }
@@ -40,14 +40,15 @@
 .kbd-top-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
+  padding: 0 2px;
 }
 .kbd-mode-bar {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 3px;
   background: var(--glass);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -60,7 +61,7 @@
   border-radius: 9px;
   background: transparent;
   color: var(--text-sub);
-  font-size: 12px;
+  font-size: clamp(11.5px, 3vw, 13.5px);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -71,12 +72,12 @@
 }
 .dpi-chip-btn {
   height: 36px;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: 12px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   color: var(--accent);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
@@ -86,7 +87,7 @@
   border-color: var(--accent);
 }
 
-/* DPI 展开抽屉（默认隐藏，不占键盘高度） */
+/* DPI 展开抽屉（默认收起） */
 .dpi-card {
   background: var(--glass-strong);
   backdrop-filter: blur(22px) saturate(180%);
@@ -106,13 +107,14 @@
 .dpi-preset-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .dpi-slider-row { display: flex; align-items: center; gap: 7px; }
 
-/* 上半区：触控板 + 滚轮条（自动填充键盘上方的全部剩余空间） */
+/* 上半区：触控板 + 滚轮条（自动吃掉键盘上方的剩余空间） */
 .pad-stage {
   flex: 1;
-  min-height: 92px;
+  min-height: 72px;
   display: flex;
-  gap: 6px;
+  gap: 5px;
   position: relative;
+  padding: 0 2px;
 }
 .touchpad-surface {
   flex: 1;
@@ -121,7 +123,7 @@
   backdrop-filter: blur(26px) saturate(185%);
   -webkit-backdrop-filter: blur(26px) saturate(185%);
   border: 1.5px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: var(--glass-shadow);
   overflow: hidden;
   touch-action: none;
@@ -151,12 +153,12 @@
   text-align: center;
   pointer-events: none;
   color: var(--text-muted);
-  font-size: 11.5px;
-  line-height: 1.55;
-  padding: 0 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 0 10px;
   opacity: 0.85;
 }
-.pad-hint strong { display: block; font-size: 13.5px; color: var(--text-sub); margin-bottom: 2px; }
+.pad-hint strong { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 1px; }
 .touch-dot {
   position: absolute;
   width: 50px;
@@ -173,13 +175,13 @@
 .touch-dot.show { opacity: 0.48; }
 
 .scroll-strip {
-  width: 38px;
+  width: 36px;
   flex-shrink: 0;
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1.5px solid var(--glass-border);
-  border-radius: 15px;
+  border-radius: 14px;
   box-shadow: var(--glass-shadow);
   touch-action: none;
   user-select: none;
@@ -189,7 +191,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 6px 0;
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 700;
@@ -197,20 +199,21 @@
 .scroll-strip-line {
   width: 4px;
   flex: 1;
-  margin: 5px 0;
+  margin: 4px 0;
   border-radius: 99px;
   background: linear-gradient(180deg, transparent, var(--accent-soft), var(--accent), var(--accent-soft), transparent);
   opacity: 0.7;
 }
 
-/* 鼠标实体按键栏：纯触控模式加高，开键盘时自动变紧凑不抢空间 */
+/* 鼠标实体按键栏：纯触控模式加高，开键盘时紧凑不抢空间 */
 .mouse-btn-bar {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
+  padding: 0 2px;
 }
 .m-btn {
-  height: 50px;
+  height: clamp(46px, 6.2dvh, 56px);
   border-radius: 13px;
   background: var(--glass-strong);
   backdrop-filter: blur(18px);
@@ -226,7 +229,7 @@
   -webkit-touch-callout: none;
 }
 .mouse-wrap.has-kbd .m-btn {
-  height: 36px;
+  height: clamp(32px, 4.2dvh, 40px);
   border-radius: 10px;
   font-size: 12.5px;
 }
@@ -237,47 +240,48 @@
 .m-btn-mid { flex: 1.05; font-size: 12px; color: var(--text-sub); }
 .m-btn-drag.locked { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
 
-/* ================= 下半区：底部黄金打字热区（大键帽、贴底顺手） ================= */
+/* ================= 下半区：手机竖屏自动放大 + 流式自适应键盘 ================= */
 .kbd-card {
   background: var(--glass);
   backdrop-filter: blur(24px) saturate(185%);
   -webkit-backdrop-filter: blur(24px) saturate(185%);
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 6px 4px;
+  border-radius: 15px;
+  padding: 5px 2px;
   box-shadow: var(--glass-shadow);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: clamp(4px, 0.7dvh, 7px);
 }
 .kbd-fn-scroll {
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding: 0 2px 2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
 .kbd-fn-scroll::-webkit-scrollbar { display: none; }
 .kbd-row {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   width: 100%;
 }
-.kbd-row-pad { padding: 0 4%; }
-.kbd-tight { gap: 2.5px; }
+.kbd-row-pad { padding: 0 3.5%; }
+.kbd-tight { gap: 2px; }
 
+/* 常规键盘键帽：按视口高度自适应拉伸（手机竖屏可达 48~60px 高） */
 .kb-key {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: clamp(46px, 6.4dvh, 60px);
   border-radius: 9px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-edge);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   color: var(--text);
-  font-size: 16px;
+  font-size: clamp(16.5px, 4.4vw, 20px);
   font-weight: 700;
   padding: 0;
   touch-action: none;
@@ -285,23 +289,29 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* 全键盘键帽：竖屏自动加高方便纵向点按，字号自适应不溢出 */
 .kb-key.compact {
-  height: 38px;
-  font-size: 12.5px;
-  border-radius: 7px;
+  height: clamp(40px, 5.4dvh, 52px);
+  font-size: clamp(12px, 3.2vw, 15.5px);
+  border-radius: 6.5px;
 }
+
+/* 顶部 F1-F12 / Esc 滑动功能条 */
 .kb-key.fn-mini {
   flex: 0 0 auto;
-  padding: 0 10px;
-  height: 28px;
-  font-size: 11.5px;
-  border-radius: 7px;
+  padding: 0 11px;
+  height: clamp(30px, 3.8dvh, 36px);
+  font-size: 12px;
+  border-radius: 8px;
   background: var(--glass-soft);
   color: var(--text-sub);
 }
-.kb-key.fn, .kb-key.sym { background: var(--glass-soft); color: var(--text-sub); font-size: 13px; }
-.kb-key.del { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.22); font-size: 13px; }
-.kb-key.ent { background: var(--accent-soft); color: var(--accent); border-color: rgba(10, 102, 255, 0.22); font-size: 13px; }
+
+.kb-key.fn, .kb-key.sym { background: var(--glass-soft); color: var(--text-sub); font-size: clamp(12.5px, 3.3vw, 15px); }
+.kb-key.compact.fn { font-size: clamp(10.5px, 2.7vw, 13.5px); }
+.kb-key.del { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.22); font-size: clamp(13px, 3.4vw, 16px); }
+.kb-key.ent { background: var(--accent-soft); color: var(--accent); border-color: rgba(10, 102, 255, 0.22); font-size: clamp(13px, 3.4vw, 15px); }
 .kb-key.w-13 { flex: 1.3; }
 .kb-key.w-14 { flex: 1.4; }
 .kb-key.w-15 { flex: 1.5; }
@@ -317,40 +327,60 @@
   box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
 }
 
-/* 底部大号数字小键盘 */
+/* 底部大号数字小键盘：自适应高度 */
 .numpad-card {
   background: var(--glass);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 8px;
+  border-radius: 15px;
+  padding: 7px 6px;
   box-shadow: var(--glass-shadow);
   flex-shrink: 0;
 }
 .numpad-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .np-key {
-  height: 48px;
+  height: clamp(50px, 7dvh, 66px);
   border-radius: 11px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-edge);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   color: var(--text);
-  font-size: 18px;
+  font-size: clamp(19px, 5vw, 22px);
   font-weight: 700;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.np-key.sym { font-size: 16px; color: var(--text-sub); background: var(--glass-soft); }
+.np-key.sym { font-size: 17px; color: var(--text-sub); background: var(--glass-soft); }
 .np-key.del { color: var(--danger); background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.25); font-size: 14.5px; }
 .np-key.ent { color: var(--accent); background: var(--accent-soft); border-color: rgba(10, 102, 255, 0.22); font-size: 14.5px; }
 .np-key.pressed { background: var(--accent); color: var(--accent-text); border-color: transparent; transform: scale(0.94); }
 .np-key.del.pressed { background: var(--danger); color: #ffffff; }
 
-/* ================= iPad / 平板 / 横屏宽屏增强 ================= */
-@media (min-width: 768px) {
+/* ================= 手机横屏专属自适应（宽屏大键宽 + 紧凑垂直分配） ================= */
+@media (max-height: 500px) and (orientation: landscape) {
+  #mouseScreen .screen-header { padding: 4px 10px; }
+  .mouse-wrap {
+    gap: 4px;
+    padding: 4px 10px calc(56px + env(safe-area-inset-bottom));
+  }
+  .kbd-mode-btn { height: 26px; font-size: 11.5px; }
+  .dpi-chip-btn { height: 32px; }
+  .pad-stage { min-height: 56px; }
+  .pad-hint { display: none; }
+  .mouse-wrap.has-kbd .m-btn { height: 28px; font-size: 11.5px; }
+  .kbd-card { padding: 4px 6px; gap: 3px; }
+  .kbd-row, .kbd-tight { gap: 4px; }
+  .kb-key { height: clamp(32px, 8.8dvh, 42px); font-size: 15px; }
+  .kb-key.compact { height: clamp(28px, 7.6dvh, 36px); font-size: 13px; }
+  .kb-key.fn-mini { height: 24px; font-size: 11px; flex: 1; padding: 0 4px; }
+  .np-key { height: clamp(36px, 10dvh, 46px); font-size: 17px; }
+}
+
+/* ================= iPad / 平板 / 电脑宽屏增强 ================= */
+@media (min-width: 768px) and (min-height: 501px) {
   .mouse-wrap {
     padding: 10px 20px calc(74px + env(safe-area-inset-bottom));
     gap: 8px;
@@ -358,9 +388,9 @@
   .kbd-card { padding: 10px; gap: 7px; border-radius: 18px; }
   .kbd-row { gap: 7px; }
   .kbd-tight { gap: 5px; }
-  .kb-key { height: 54px; font-size: 18px; border-radius: 11px; }
-  .kb-key.compact { height: 46px; font-size: 15px; border-radius: 9px; }
+  .kb-key { height: clamp(52px, 6.4dvh, 66px); font-size: 19px; border-radius: 11px; }
+  .kb-key.compact { height: clamp(46px, 5.6dvh, 56px); font-size: 15.5px; border-radius: 9px; }
   .kb-key.fn-mini { height: 34px; font-size: 12.5px; flex: 1; padding: 0 6px; }
-  .np-key { height: 56px; font-size: 20px; }
+  .np-key { height: clamp(56px, 7.2dvh, 68px); font-size: 21px; }
   .mouse-wrap.has-kbd .m-btn { height: 42px; font-size: 13.5px; }
 }
